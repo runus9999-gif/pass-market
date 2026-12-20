@@ -91,7 +91,7 @@ input,select,textarea{font:inherit}
 
 /* ---------- 발권 창구 머리말 ---------- */
 .masthead{padding:8px 2px 2px;position:relative}
-.brand-row{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-row{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
 .brand-art{width:46px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
 .brand-text{display:flex;flex-direction:column;min-width:0;line-height:1.15}
 .brand-name{
@@ -101,8 +101,19 @@ input,select,textarea{font:inherit}
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .brand-desc{font-size:11px;color:var(--mint);letter-spacing:.05em;margin-top:2px;white-space:nowrap}
+.head-actions{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none;min-width:0}
+.auth-btn{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;max-width:150px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--card-line);background:var(--surface-deep);
+  color:var(--gold-bright);font-size:11.5px;font-weight:700;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:transform .1s,background .2s,border-color .2s;
+}
+.auth-btn:active{transform:scale(.96)}
+.auth-btn.is-on{border-color:var(--gold);background:rgba(233,196,106,.12)}
 .theme-toggle{
-  margin-left:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
   min-height:44px;padding:0 11px;border-radius:999px;
   border:1px solid var(--card-line);background:var(--surface-deep);
   color:var(--mint);font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
@@ -420,6 +431,23 @@ html[data-theme="red"] .tabs{background:rgba(26,4,6,.74)}
 }
 .foot-note{margin:0;font-size:11.5px;line-height:1.5;color:var(--muted-2)}
 
+/* ---------- 로그인 / 회원가입 시트 ---------- */
+.auth-sub{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.auth-tabs{margin-top:14px}
+#authForm{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.auth-form-err{
+  display:block;padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:600;line-height:1.45;
+  color:var(--danger);background:var(--danger-bg);border:1px solid var(--danger-line);
+}
+.auth-switch{margin:14px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+.auth-switch button{
+  min-height:40px;padding:0 8px;color:var(--gold-bright);font-size:13px;font-weight:800;
+  text-decoration:underline;text-underline-offset:3px;
+}
+#authBackdrop{z-index:74}
+#authSheet{z-index:80}
+.btn[disabled]{opacity:.5;cursor:default;pointer-events:none}
+
 /* ---------- 상세 바텀시트 ---------- */
 .sheet-backdrop{
   position:fixed;inset:0;z-index:60;background:rgba(3,12,9,.66);
@@ -612,7 +640,10 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
         <span class="brand-name">PASS MARKET</span>
         <span class="brand-desc">동네 패스 거래소</span>
       </div>
-      <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="빨강·노랑 테마로 바꾸기">❤️💛 레드·옐로</button>
+      <div class="head-actions">
+        <button type="button" class="auth-btn" id="authBtn" aria-label="로그인 · 회원가입">로그인</button>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="빨강·노랑 테마로 바꾸기">❤️💛 레드·옐로</button>
+      </div>
     </div>
     <h1 class="headline">안 쓰는 가치,<br><em>현금</em>으로 바꾸세요</h1>
     <p class="subline">회원권 · 동네 타임특가 · 숙박 빈방 · 상품권</p>
@@ -741,7 +772,7 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
 
   <footer class="foot">
     <p class="foot-mark">PASS MARKET · 회원권·동네 타임특가·숙박 빈방</p>
-    <p class="foot-note">PASS MARKET 실시간 DB 연동 · 예약·매물 상태가 모든 기기에 함께 반영돼요.</p>
+    <p class="foot-note">PASS MARKET 실시간 DB 연동 · 로그인 후 매물 등록·예약이 가능해요. 예약·매물 상태가 모든 기기에 함께 반영돼요.</p>
   </footer>
 
 </div>
@@ -756,6 +787,43 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   <div class="sheet-scroll" id="sheetBody"></div>
 </section>
 
+<!-- 로그인 / 회원가입 바텀시트 -->
+<div class="sheet-backdrop" id="authBackdrop" hidden></div>
+<section class="sheet" id="authSheet" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <button type="button" class="sheet-close" id="authClose" aria-label="닫기">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+  </button>
+  <div class="sheet-scroll">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="authTitle">PASS MARKET 로그인</h2>
+      <p class="auth-sub">매물 등록·예약은 로그인 후 이용할 수 있어요. 둘러보기·찜은 로그인 없이도 가능해요.</p>
+    </div>
+    <div class="seg auth-tabs" role="tablist" aria-label="로그인 또는 회원가입">
+      <button type="button" class="seg-btn is-on" id="authTabLogin" data-auth-tab="login" role="tab" aria-selected="true">로그인</button>
+      <button type="button" class="seg-btn" id="authTabSignup" data-auth-tab="signup" role="tab" aria-selected="false">회원가입</button>
+    </div>
+    <form id="authForm" novalidate>
+      <label class="field" for="authEmail">
+        <span class="label">이메일</span>
+        <input id="authEmail" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" autocapitalize="off" spellcheck="false">
+        <span class="err" id="err-authEmail" hidden></span>
+      </label>
+      <label class="field" for="authPassword">
+        <span class="label">비밀번호</span>
+        <input id="authPassword" type="password" autocomplete="current-password" placeholder="6자 이상">
+        <span class="err" id="err-authPassword" hidden></span>
+      </label>
+      <span class="auth-form-err" id="authError" role="alert" hidden></span>
+      <button type="submit" class="submit-btn" id="authSubmit">로그인</button>
+    </form>
+    <p class="auth-switch">
+      <span id="authSwitchText">처음이신가요?</span>
+      <button type="button" id="authSwitchBtn" data-auth-switch="signup">회원가입</button>
+    </p>
+  </div>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -767,18 +835,20 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   var TAB_KEY    = 'pm_tab';
   var THEME_KEY  = 'pm_theme';
   var CLIENT_KEY = 'pm_client_token';
+  var AUTH_KEY   = 'pm_auth';
   function favKey(id){ return 'pm_fav_' + id; }
 
   /* ================= Supabase REST (fetch 기반) ================= */
   var SUPABASE_URL = 'https://hczgteznwvzbkdhulmll.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_Ktj3XseqMPCt6tern5HRrw_Nd2JKATA';
   var LISTINGS_API = SUPABASE_URL + '/rest/v1/listings';
+  var AUTH_API = SUPABASE_URL + '/auth/v1';
 
   function rest(query, opts){
     opts = opts || {};
     var headers = {
       'apikey': SUPABASE_KEY,
-      'Authorization': 'Bearer ' + SUPABASE_KEY,
+      'Authorization': 'Bearer ' + (auth && auth.access_token ? auth.access_token : SUPABASE_KEY),
       'Accept': 'application/json'
     };
     if (opts.body != null) headers['Content-Type'] = 'application/json';
@@ -790,6 +860,15 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
     var init = { method: opts.method || 'GET', headers: headers };
     if (opts.body != null) init.body = JSON.stringify(opts.body);
     return fetch(LISTINGS_API + (query ? ('?' + query) : ''), init).then(function(res){
+      if (res.status === 401 && auth){
+        handleAuthExpired();
+        if ((opts.method || 'GET') === 'GET' && !opts._retry){
+          var retryOpts = {};
+          for (var rk in opts){ if (Object.prototype.hasOwnProperty.call(opts, rk)) retryOpts[rk] = opts[rk]; }
+          retryOpts._retry = true;
+          return rest(query, retryOpts);
+        }
+      }
       if (!res.ok){
         return res.text().then(function(t){
           var msg = t;
@@ -823,9 +902,94 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
     return t;
   }
 
+  /* ================= Supabase Auth (fetch 기반) ================= */
+  var authExpiredAtLoad = false;
+  var auth = readAuth();
+
+  function readAuth(){
+    var raw = safeGet(AUTH_KEY);
+    if (!raw) return null;
+    try {
+      var a = JSON.parse(raw);
+      if (!a || !a.access_token || !a.user || !a.user.id) return null;
+      if (a.expires_at && Date.now() > (Number(a.expires_at) - 5000)){
+        authExpiredAtLoad = true;
+        safeRemove(AUTH_KEY);
+        return null;
+      }
+      return a;
+    } catch(e){ return null; }
+  }
+  function currentUser(){ return (auth && auth.user) ? auth.user : null; }
+  function saveAuth(data, fallbackEmail){
+    var u = (data && data.user) || {};
+    var expiresAt = null;
+    if (data && data.expires_at) expiresAt = Number(data.expires_at) * 1000;
+    else if (data && data.expires_in) expiresAt = Date.now() + Number(data.expires_in) * 1000;
+    auth = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token || null,
+      expires_at: expiresAt,
+      user: { id: u.id, email: u.email || fallbackEmail || '' }
+    };
+    safeSet(AUTH_KEY, JSON.stringify(auth));
+  }
+  function clearAuth(){
+    auth = null;
+    safeRemove(AUTH_KEY);
+  }
+  function handleAuthExpired(){
+    if (!auth) return;
+    clearAuth();
+    toast('로그인이 만료됐어요 · 다시 로그인해 주세요');
+    renderAuthUI();
+  }
+  function shortEmail(e){
+    var s = String(e || '');
+    var i = s.indexOf('@');
+    var n = i > 0 ? s.slice(0, i) : s;
+    if (!n) return '계정';
+    return n.length > 12 ? (n.slice(0, 12) + '…') : n;
+  }
+
+  function authRequest(path, opts){
+    opts = opts || {};
+    var headers = { 'apikey': SUPABASE_KEY, 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (opts.token) headers['Authorization'] = 'Bearer ' + opts.token;
+    var init = { method: opts.method || 'POST', headers: headers };
+    if (opts.body != null) init.body = JSON.stringify(opts.body);
+    return fetch(AUTH_API + path, init).then(function(res){
+      return res.text().then(function(t){
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch(e){}
+        if (!res.ok){
+          var msg = (j && (j.msg || j.error_description || j.message || j.error)) || ('Auth ' + res.status);
+          var err = new Error(msg);
+          err.status = res.status;
+          err.data = j;
+          throw err;
+        }
+        return j;
+      });
+    });
+  }
+  function authMsg(e){
+    var d = (e && e.data) || {};
+    var m = String((e && e.message) || d.msg || d.error_description || d.message || '');
+    var code = String(d.error_code || d.code || '');
+    if (/invalid login credentials/i.test(m) || code === 'invalid_credentials') return '이메일 또는 비밀번호가 맞지 않아요.';
+    if (/already registered|already exists|user_already_exists/i.test(m) || code === 'user_already_exists') return '이미 가입된 이메일이에요. 로그인 탭에서 로그인해 주세요.';
+    if (/at least 6 characters|weak_password|password.*(short|length)/i.test(m + ' ' + code)) return '비밀번호는 6자 이상으로 입력해 주세요.';
+    if (/unable to validate email|invalid.*email|email_address_invalid/i.test(m + ' ' + code)) return '이메일 형식을 확인해 주세요.';
+    if ((e && e.status === 429) || /rate limit/i.test(m)) return '요청이 너무 많아요 · 잠시 후 다시 시도해 주세요.';
+    if (/signups? not allowed|signup_disabled/i.test(m + ' ' + code)) return '지금은 회원가입을 받지 않고 있어요.';
+    if (/email not confirmed/i.test(m)) return '이메일 인증이 아직 완료되지 않았어요 · 메일함을 확인해 주세요.';
+    if (e && e.status === 0) return '네트워크에 연결하지 못했어요 · 잠시 후 다시 시도해 주세요.';
+    return m ? ('요청을 처리하지 못했어요 · ' + m.slice(0, 90)) : '요청을 처리하지 못했어요 · 잠시 후 다시 시도해 주세요.';
+  }
+
   /* ================= DB 행 ↔ 화면 매물 ================= */
   function rowToItem(r){
-    var token = getClientToken();
     return {
       id: r.id,
       kind: r.kind === 'pass' ? 'pass' : 'deal',
@@ -843,9 +1007,18 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
       status: r.status || 'open',
       resCode: r.res_code || null,
       clientToken: r.client_token || null,
-      createdAt: r.created_at || null,
-      mine: !!r.client_token && r.client_token === token
+      userId: r.user_id || null,
+      reservedBy: r.reserved_by || null,
+      createdAt: r.created_at || null
     };
+  }
+  function isMine(it){
+    var u = currentUser();
+    return !!(u && it && it.userId && it.userId === u.id);
+  }
+  function isReservedByMe(it){
+    var u = currentUser();
+    return !!(u && it && it.reservedBy && it.reservedBy === u.id);
   }
   function stockText(it){
     var n = (it.leftCount == null) ? 1 : it.leftCount;
@@ -954,6 +1127,18 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   var dbBar = document.getElementById('dbBar');
   var dbText = document.getElementById('dbText');
   var dbRefresh = document.getElementById('dbRefresh');
+  var authBtn = document.getElementById('authBtn');
+  var authSheet = document.getElementById('authSheet');
+  var authBackdrop = document.getElementById('authBackdrop');
+  var authClose = document.getElementById('authClose');
+  var authForm = document.getElementById('authForm');
+  var authEmail = document.getElementById('authEmail');
+  var authPassword = document.getElementById('authPassword');
+  var authSubmit = document.getElementById('authSubmit');
+  var authTitle = document.getElementById('authTitle');
+  var authSwitchText = document.getElementById('authSwitchText');
+  var authSwitchBtn = document.getElementById('authSwitchBtn');
+  var authError = document.getElementById('authError');
 
   /* ================= 상태 ================= */
   var activeTab = sessionGet(TAB_KEY);
@@ -966,6 +1151,10 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   var lastFocus = null;
   var toastTimer = null;
   var submitting = false;
+  var authOpen = false;
+  var authTab = 'login';
+  var authBusy = false;
+  var authLastFocus = null;
 
   /* ================= DB 상태 표시 ================= */
   function updateDbText(){
@@ -1017,6 +1206,204 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
   }
+
+  /* ================= 로그인 / 회원가입 ================= */
+  function renderAuthUI(){
+    var u = currentUser();
+    if (u){
+      authBtn.textContent = '내 계정 · ' + shortEmail(u.email);
+      authBtn.classList.add('is-on');
+      authBtn.setAttribute('aria-label', '내 계정 ' + (u.email || '') + ' · 눌러서 로그아웃');
+      authBtn.title = '눌러서 로그아웃';
+    } else {
+      authBtn.textContent = '로그인';
+      authBtn.classList.remove('is-on');
+      authBtn.setAttribute('aria-label', '로그인 · 회원가입');
+      authBtn.title = '';
+    }
+    renderAll();
+    if (sheetOpen && currentId) renderSheet(currentId);
+  }
+
+  function logout(){
+    var prev = auth;
+    clearAuth();
+    renderAuthUI();
+    toast('로그아웃했어요');
+    if (authOpen) closeAuthSheet();
+    if (prev && prev.access_token){
+      authRequest('/logout', { method: 'POST', token: prev.access_token }).catch(function(){});
+    }
+  }
+
+  function setAuthTab(tab){
+    authTab = tab === 'signup' ? 'signup' : 'login';
+    var isSignup = authTab === 'signup';
+    var tabs = authSheet.querySelectorAll('[data-auth-tab]');
+    for (var i = 0; i < tabs.length; i++){
+      var on = tabs[i].getAttribute('data-auth-tab') === authTab;
+      tabs[i].classList.toggle('is-on', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    authTitle.textContent = isSignup ? 'PASS MARKET 회원가입' : 'PASS MARKET 로그인';
+    authSubmit.textContent = isSignup ? '회원가입하기' : '로그인';
+    authPassword.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+    authPassword.setAttribute('placeholder', isSignup ? '6자 이상' : '비밀번호');
+    authSwitchText.textContent = isSignup ? '이미 계정이 있으세요?' : '처음이신가요?';
+    authSwitchBtn.textContent = isSignup ? '로그인' : '회원가입';
+    authSwitchBtn.setAttribute('data-auth-switch', isSignup ? 'login' : 'signup');
+    clearAuthErrors();
+  }
+
+  function openAuthSheet(tab){
+    setAuthTab(tab || 'login');
+    if (authOpen){
+      setTimeout(function(){ try { authEmail.focus({preventScroll:true}); } catch(e){} }, 30);
+      return;
+    }
+    authLastFocus = document.activeElement;
+    authSheet.hidden = false;
+    authBackdrop.hidden = false;
+    void authSheet.offsetHeight;
+    authBackdrop.classList.add('open');
+    authSheet.classList.add('open');
+    authOpen = true;
+    document.documentElement.classList.add('sheet-open');
+    setTimeout(function(){ if (authOpen){ try { authEmail.focus({preventScroll:true}); } catch(e){} } }, 60);
+  }
+
+  function closeAuthSheet(){
+    if (!authOpen) return;
+    authOpen = false;
+    authSheet.classList.remove('open');
+    authBackdrop.classList.remove('open');
+    if (!sheetOpen) document.documentElement.classList.remove('sheet-open');
+    setTimeout(function(){
+      if (!authOpen){ authSheet.hidden = true; authBackdrop.hidden = true; }
+    }, 300);
+    clearAuthErrors();
+    authPassword.value = '';
+    authEmail.removeAttribute('aria-invalid');
+    authPassword.removeAttribute('aria-invalid');
+    if (authLastFocus && document.contains(authLastFocus)){
+      try { authLastFocus.focus({preventScroll:true}); } catch(e){}
+    }
+  }
+
+  function showAuthError(name, msg){
+    var errEl = name === 'form' ? authError : document.getElementById('err-auth' + name);
+    var input = name === 'email' ? authEmail : (name === 'password' ? authPassword : null);
+    if (errEl){ errEl.textContent = msg; errEl.hidden = false; }
+    if (input){
+      var field = input.closest('.field');
+      if (field) field.classList.add('has-error');
+      input.setAttribute('aria-invalid', 'true');
+    }
+  }
+  function clearAuthErrors(){
+    var errs = ['err-authEmail', 'err-authPassword', 'authError'];
+    for (var i = 0; i < errs.length; i++){
+      var el = document.getElementById(errs[i]);
+      if (el){ el.hidden = true; el.textContent = ''; }
+    }
+    var fields = [authEmail, authPassword];
+    for (var j = 0; j < fields.length; j++){
+      var f = fields[j].closest('.field');
+      if (f) f.classList.remove('has-error');
+      fields[j].removeAttribute('aria-invalid');
+    }
+  }
+
+  function finishAuth(email, msg){
+    authBusy = false;
+    authSubmit.disabled = false;
+    closeAuthSheet();
+    renderAuthUI();
+    toast(shortEmail(email) + '님, ' + msg);
+  }
+
+  function submitAuth(){
+    if (authBusy) return;
+    clearAuthErrors();
+    var email = authEmail.value.trim();
+    var pw = authPassword.value;
+    var isSignup = authTab === 'signup';
+    var bad = null;
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+      showAuthError('email', '이메일 형식을 확인해 주세요.');
+      bad = bad || authEmail;
+    }
+    if (!pw || pw.length < 6){
+      showAuthError('password', '비밀번호는 6자 이상 입력해 주세요.');
+      bad = bad || authPassword;
+    }
+    if (bad){ try { bad.focus(); } catch(e){} return; }
+
+    authBusy = true;
+    authSubmit.disabled = true;
+    authSubmit.textContent = isSignup ? '가입 중…' : '로그인 중…';
+
+    var req = isSignup
+      ? authRequest('/signup', { body: { email: email, password: pw } })
+      : authRequest('/token?grant_type=password', { body: { email: email, password: pw } });
+
+    req.then(function(data){
+      if (isSignup){
+        if (data && data.access_token){
+          saveAuth(data, email);
+          finishAuth(email, '회원가입 완료 · 로그인됐어요');
+        } else if (data && data.user && data.user.identities && data.user.identities.length === 0){
+          authBusy = false;
+          authSubmit.disabled = false;
+          setAuthTab('login');
+          showAuthError('form', '이미 가입된 이메일이에요 · 위에서 로그인해 주세요.');
+        } else {
+          authBusy = false;
+          authSubmit.disabled = false;
+          setAuthTab('login');
+          showAuthError('form', '가입 확인 메일을 보냈어요 · 메일 인증 후 로그인해 주세요.');
+        }
+      } else {
+        if (data && data.access_token){
+          saveAuth(data, email);
+          finishAuth(email, '로그인됐어요');
+        } else {
+          authBusy = false;
+          authSubmit.disabled = false;
+          setAuthTab(authTab);
+          showAuthError('form', '로그인 정보를 받지 못했어요 · 다시 시도해 주세요.');
+        }
+      }
+    }).catch(function(e){
+      authBusy = false;
+      authSubmit.disabled = false;
+      setAuthTab(authTab);
+      showAuthError('form', authMsg(e));
+    });
+  }
+
+  authBtn.addEventListener('click', function(){
+    if (currentUser()) logout();
+    else openAuthSheet('login');
+  });
+  authBackdrop.addEventListener('click', closeAuthSheet);
+  authClose.addEventListener('click', closeAuthSheet);
+  authSheet.addEventListener('click', function(e){
+    var tabBtn = e.target.closest('[data-auth-tab]');
+    if (tabBtn){ setAuthTab(tabBtn.getAttribute('data-auth-tab')); return; }
+    var sw = e.target.closest('[data-auth-switch]');
+    if (sw){ setAuthTab(sw.getAttribute('data-auth-switch')); return; }
+  });
+  authForm.addEventListener('submit', function(e){ e.preventDefault(); submitAuth(); });
+  authForm.addEventListener('input', function(e){
+    var field = e.target.closest ? e.target.closest('.field') : null;
+    if (field){
+      field.classList.remove('has-error');
+      var er = field.querySelector('.err');
+      if (er) er.hidden = true;
+    }
+    if (authError && !authError.hidden) authError.hidden = true;
+  });
 
   /* ================= 렌더: 탭 ================= */
   function renderTabs(){
@@ -1082,9 +1469,10 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
 
   /* ================= 렌더: 카드 ================= */
   function badgeHTML(it){
-    if (it.badge) return '<span class="v-badge"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>' + esc(it.badge) + '</span>';
-    if (it.mine) return '<span class="v-badge mine">내가 올린 매물</span>';
-    return '';
+    var out = '';
+    if (it.badge) out += '<span class="v-badge"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>' + esc(it.badge) + '</span>';
+    if (isMine(it)) out += '<span class="v-badge mine">내가 올린 매물</span>';
+    return out;
   }
   function placeText(it){
     return it.place || '';
@@ -1124,7 +1512,7 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
           '<span class="sale">' + fmt(it.price) + '<span class="won">원</span></span>' +
           '<span class="orig">정가 ' + fmt(it.orig) + '원</span>' +
         '</div>' +
-        (res ? '<div class="reserved-tag"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>예약 완료 · 매장 확인 대기</div>' : '') +
+        (res ? '<div class="reserved-tag"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>' + (isReservedByMe(it) ? '내 예약 · 매장 확인 대기' : '예약 완료 · 매장 확인 대기') + '</div>' : '') +
       '</div>' +
       '<div class="ticket-stub">' +
         '<div class="disc" aria-label="할인율 ' + d + '%"><span class="disc-num">' + d + '</span><span class="disc-pct">%</span><span class="disc-label">할인</span></div>' +
@@ -1269,6 +1657,9 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   function reserveItem(id){
     var it = getItem(id);
     if (!it || busy[id]) return;
+    var u = currentUser();
+    if (!u){ openAuthSheet('login'); toast('로그인이 필요해요 · 로그인 후 예약할 수 있어요'); return; }
+    if (isReserved(it)) return;
     busy[id] = true;
     var code = makeResCode();
     var btn = sheetBody.querySelector('[data-confirm-reserve]');
@@ -1276,14 +1667,20 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
     rest('id=eq.' + encodeURIComponent(id), {
       method: 'PATCH',
       headers: { 'Prefer': 'return=representation' },
-      body: { status: 'reserved', res_code: code }
+      body: { status: 'reserved', res_code: code, reserved_by: u.id }
     }).then(function(rows){
       busy[id] = false;
-      if (rows && rows.length) applyItemRow(rows[0]);
-      updateDbText();
-      renderList();
-      if (currentId === id) renderSheet(id);
-      toast('예약이 접수됐어요 · 대금은 이용 완료까지 보관돼요');
+      if (rows && rows.length){
+        applyItemRow(rows[0]);
+        updateDbText();
+        renderList();
+        if (currentId === id) renderSheet(id);
+        toast('예약이 접수됐어요 · 대금은 이용 완료까지 보관돼요');
+      } else {
+        loadFromDB(false);
+        if (currentId === id) renderSheet(id);
+        toast('이미 예약되었거나 권한이 없어요 · 목록을 새로고침했어요');
+      }
     }).catch(function(){
       busy[id] = false;
       if (currentId === id) renderSheet(id);
@@ -1293,19 +1690,29 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   function cancelReserve(id){
     var it = getItem(id);
     if (!it || busy[id] || !isReserved(it)) return;
+    if (!isReservedByMe(it)){
+      toast('내가 예약한 매물만 취소할 수 있어요');
+      return;
+    }
     busy[id] = true;
     var btn = sheetBody.querySelector('[data-cancel-reserve]');
     if (btn){ btn.disabled = true; btn.textContent = '취소 처리 중…'; }
     rest('id=eq.' + encodeURIComponent(id), {
       method: 'PATCH',
       headers: { 'Prefer': 'return=representation' },
-      body: { status: 'open', res_code: null }
+      body: { status: 'open', res_code: null, reserved_by: null }
     }).then(function(rows){
       busy[id] = false;
-      if (rows && rows.length) applyItemRow(rows[0]);
-      renderList();
-      if (currentId === id) renderSheet(id);
-      toast('예약을 취소했어요');
+      if (rows && rows.length){
+        applyItemRow(rows[0]);
+        renderList();
+        if (currentId === id) renderSheet(id);
+        toast('예약을 취소했어요');
+      } else {
+        loadFromDB(false);
+        if (currentId === id) renderSheet(id);
+        toast('예약을 취소하지 못했어요 · 목록을 새로고침했어요');
+      }
     }).catch(function(){
       busy[id] = false;
       if (currentId === id) renderSheet(id);
@@ -1314,15 +1721,26 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   }
 
   function deleteItem(id){
-    if (!getItem(id) || busy['del:' + id]) return;
+    var it = getItem(id);
+    if (!it || busy['del:' + id]) return;
+    if (!isMine(it)){
+      toast('내가 올린 매물만 삭제할 수 있어요');
+      return;
+    }
     busy['del:' + id] = true;
     var btn = sheetBody.querySelector('[data-confirm-delete]');
     if (btn){ btn.disabled = true; btn.textContent = '삭제 중…'; }
     rest('id=eq.' + encodeURIComponent(id), {
       method: 'DELETE',
-      headers: { 'Prefer': 'return=minimal' }
-    }).then(function(){
+      headers: { 'Prefer': 'return=representation' }
+    }).then(function(rows){
       busy['del:' + id] = false;
+      if (!rows || !rows.length){
+        loadFromDB(false);
+        if (sheetOpen && currentId === id) renderSheet(id);
+        toast('삭제 권한이 없어요 · 내가 올린 매물만 삭제할 수 있어요');
+        return;
+      }
       items = items.filter(function(o){ return o.id !== id; });
       safeRemove(favKey(id));
       closeSheet();
@@ -1394,7 +1812,11 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
     (res ?
       '<div class="reserved-box">' +
         '<svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>' +
-        '<div><strong>안전결제 예약 완료</strong><p>예약번호 ' + esc(reserveCode(it)) + ' · 매장 확인 대기 중</p></div>' +
+        (isReservedByMe(it)
+          ? '<div><strong>안전결제 예약 완료 · 내 예약</strong><p>예약번호 ' + esc(reserveCode(it)) + ' · 매장 확인 대기 중</p></div>'
+          : (isMine(it)
+            ? '<div><strong>내 매물 · 예약됨</strong><p>예약번호 ' + esc(reserveCode(it)) + ' · 매장 확인 대기 중</p></div>'
+            : '<div><strong>예약된 매물</strong><p>다른 이용자가 예약 중이에요 · 매장 확인 대기 중</p></div>')) +
       '</div>' : '') +
 
     '<div class="sheet-actions">' +
@@ -1402,7 +1824,9 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
         '<svg class="glyph" aria-hidden="true"><use href="#glyph-heart"></use></svg>' + (fav ? '찜함' : '찜하기') +
       '</button>' +
       (res
-        ? '<button type="button" class="btn ghost danger" data-cancel-reserve="' + esc(it.id) + '">예약 취소</button>'
+        ? (isReservedByMe(it)
+            ? '<button type="button" class="btn ghost danger" data-cancel-reserve="' + esc(it.id) + '">예약 취소</button>'
+            : '<button type="button" class="btn ghost" disabled>예약 중</button>')
         : '<button type="button" class="btn primary" data-reserve="' + esc(it.id) + '"><svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>안전결제 예약하기</button>') +
     '</div>' +
 
@@ -1415,8 +1839,8 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
       '</div>' +
     '</div>' +
 
-    ((it.mine || it.clientToken) ?
-      '<button type="button" class="delete-link" data-ask-delete="' + esc(it.id) + '">' + (it.mine ? '내가 올린 매물 삭제' : '매물 삭제') + '</button>' +
+    (isMine(it) ?
+      '<button type="button" class="delete-link" data-ask-delete="' + esc(it.id) + '">내가 올린 매물 삭제</button>' +
       '<div class="confirm-box danger-box" id="deleteBox" hidden>' +
         '<p class="confirm-desc">이 매물을 목록에서 삭제할까요? 저장된 찜과 예약 상태도 함께 지워져요.</p>' +
         '<div class="confirm-actions">' +
@@ -1475,6 +1899,11 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
     if (!btn) return;
     if (btn.hasAttribute('data-fav')){ toggleFav(btn.getAttribute('data-fav')); return; }
     if (btn.hasAttribute('data-reserve')){
+      if (!currentUser()){
+        openAuthSheet('login');
+        toast('로그인이 필요해요 · 로그인 후 예약할 수 있어요');
+        return;
+      }
       var box = document.getElementById('confirmBox');
       if (!box) return;
       box.hidden = false;
@@ -1506,16 +1935,18 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
 
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape'){
-      if (sheetOpen) closeSheet();
+      if (authOpen) closeAuthSheet();
+      else if (sheetOpen) closeSheet();
       return;
     }
-    if (e.key === 'Tab' && sheetOpen){
+    if (e.key === 'Tab' && (authOpen || sheetOpen)){
+      var dlg = authOpen ? authSheet : sheet;
       var focusables = Array.prototype.slice.call(
-        sheet.querySelectorAll('button:not([hidden]), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+        dlg.querySelectorAll('button:not([hidden]), a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
       ).filter(function(el){ return el.offsetParent !== null && !el.disabled; });
       if (!focusables.length) return;
       var first = focusables[0], last = focusables[focusables.length - 1];
-      if (e.shiftKey && (document.activeElement === first || !sheet.contains(document.activeElement))){
+      if (e.shiftKey && (document.activeElement === first || !dlg.contains(document.activeElement))){
         e.preventDefault(); last.focus();
       } else if (!e.shiftKey && document.activeElement === last){
         e.preventDefault(); first.focus();
@@ -1640,6 +2071,12 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
 
   addForm.addEventListener('submit', function(e){
     e.preventDefault();
+    if (!currentUser()){
+      saveDraft();
+      openAuthSheet('login');
+      toast('로그인이 필요해요 · 로그인 후 매물을 올릴 수 있어요');
+      return;
+    }
     clearErrors();
     var title = fTitle.value.trim();
     var place = fPlace.value.trim();
@@ -1681,7 +2118,8 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
       memo: fMemo.value.trim(),
       status: 'open',
       res_code: null,
-      client_token: getClientToken()
+      client_token: getClientToken(),
+      user_id: currentUser().id
     };
     var submitBtn = addForm.querySelector('.submit-btn');
     var submitHTML = submitBtn ? submitBtn.innerHTML : '';
@@ -1750,9 +2188,10 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   })();
 
   /* ================= 시작 ================= */
-  renderAll();
+  renderAuthUI();
   setDbState('loading');
   loadFromDB(false);
+  if (authExpiredAtLoad) setTimeout(function(){ toast('로그인이 만료됐어요 · 다시 로그인해 주세요'); }, 500);
   dbRefresh.addEventListener('click', function(){ loadFromDB(true); });
   document.addEventListener('visibilitychange', function(){
     if (document.visibilityState === 'visible') loadFromDB(false);
