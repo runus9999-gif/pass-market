@@ -1,9 +1,20 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="clean">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B3B2E">
+<meta name="theme-color" content="#F4F6F8">
+<script>
+/* 첫 화면 깜빡임 없이 저장된 테마(딥그린/레드·옐로)를 먼저 입힌다. 기본은 깔끔한 기본(clean). */
+try{
+  var pmSavedTheme = sessionStorage.getItem('pm_theme_v3');
+  if (pmSavedTheme === 'green' || pmSavedTheme === 'red'){
+    document.documentElement.setAttribute('data-theme', pmSavedTheme);
+    var pmMeta = document.querySelector('meta[name="theme-color"]');
+    if (pmMeta) pmMeta.setAttribute('content', pmSavedTheme === 'red' ? '#4A0D12' : '#0B3B2E');
+  }
+}catch(e){}
+</script>
 <meta name="description" content="PASS MARKET - 안 쓰는 이용권·빈자리 사고파는 곳">
 <title>PASS MARKET</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,9 +31,12 @@
   선택한 것: 3번 딥그린 프리미엄 티켓·패스 거래소 룩.
   바탕은 #0B3B2E 딥그린 벨벳(위쪽에 은은한 금박 조명), 매물 하나하나가 발권된 티켓처럼
   오른쪽 절취 스텁(점선+반원 노치)에 할인율과 찜 도장이 찍히고, 선명한 옐로우 골드(#FFE14D)가 가격·번호를,
-  에메랄드(#2FBF8A)가 남은 시간과 예약 상태를 알린다. (하단 스타일 끝의 red 테마는
-  대표님이 좋아하는 빨강·노랑으로 같은 티켓 판을 한 탭에 바꾸는 변형이다.)
-*/
+  에메랄드(#2FBF8A)가 남은 시간과 예약 상태를 알린다.
+
+  기본 화면(html[data-theme="clean"])은 눈 피로를 낮춘 밝은 테마다. 쿨그레이 바탕(#F4F6F8) 위에
+  순백 카드(#FFFFFF, 1px #E5E8EB 테두리, 얕은 그림자), 딥 차콜 글씨(#191F28), 코랄 레드(#F03E4E)
+  하나만 헤드라인 강조·할인율·파는 가격·활성 탭·주요 버튼에 집중 배치했다.
+  상단 테마 버튼으로 깔끔한 기본 → 딥그린(:root) → 레드·옐로(html[data-theme="red"])를 돌려 볼 수 있다. */
 
 :root{
   --bg-top:#0B3B2E; --bg-mid:#0A3328; --bg-bot:#082A20;
@@ -54,6 +68,24 @@ html[data-theme="red"]{
   --card-line:rgba(255,230,0,.36); --divider:rgba(255,230,0,.5);
   --ink:#FFFFFF; --ink-strong:#FFFFFF; --muted:#FFE9E4; --muted-2:#F5CEC8; --placeholder:#D9ABA5;
   --stamp-text:#3A080B;
+}
+/* 기본 테마(clean): 눈 피로를 낮춘 쿨그레이 바탕 #F4F6F8 + 순백 카드 + 코랄 레드 #F03E4E 포인트.
+   딥그린(:root)과 레드·옐로(html[data-theme="red"])는 테마 버튼으로 그대로 돌려 볼 수 있다. */
+html[data-theme="clean"]{
+  --bg-top:#F4F6F8; --bg-mid:#F4F6F8; --bg-bot:#F4F6F8;
+  --glow-gold:rgba(240,62,78,0); --glow-main:rgba(240,62,78,0);
+  --surface-card-1:#FFFFFF; --surface-card-2:#FFFFFF; --surface-card-3:#FFFFFF;
+  --surface-head-1:#FFFFFF; --surface-head-2:#FFFFFF; --surface-head-3:#FFFFFF;
+  --surface-stage:#FFFFFF; --notch:#F4F6F8;
+  --surface-deep:#FFFFFF; --surface-deep-2:#F7F8FA; --surface-stub:#F4F6F8;
+  --gold:#F03E4E; --gold-bright:#F03E4E; --gold-hot:#F03E4E; --gold-grad-1:#F03E4E; --gold-grad-2:#F03E4E; --gold-shadow:#D92B3B;
+  --mint:#4E5968; --accent:#0E7A4E; --emerald:#2FBF8A; --emerald-soft:#0E7A4E;
+  --pill-green-bg:#E8F7F0; --pill-green-line:#C9EEDD; --pill-green-text:#0E7A4E;
+  --ok-grad-1:#E8F7F0; --ok-grad-2:#E8F7F0;
+  --card-line:#E5E8EB; --divider:#E5E8EB;
+  --ink:#191F28; --ink-strong:#191F28; --muted:#4E5968; --muted-2:#8B95A1; --placeholder:#8B95A1;
+  --danger:#D92B3B; --danger-line:#F6C7CC; --danger-bg:#FFF0F1;
+  --stamp-text:#FFFFFF;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -582,6 +614,186 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
+
+/* ---------- 밝은 기본 테마(clean) 컴포넌트 색 보정 ---------- */
+html[data-theme="clean"] body{
+  background-color:#F4F6F8;
+  background-image:none;
+  color:#191F28;
+}
+html[data-theme="clean"] .brand-art{filter:drop-shadow(0 4px 10px rgba(17,24,39,.10))}
+html[data-theme="clean"] .brand-name{
+  background:none;-webkit-background-clip:border-box;background-clip:border-box;
+  color:#191F28;-webkit-text-fill-color:#191F28;
+}
+html[data-theme="clean"] .brand-desc{color:#8B95A1}
+
+/* 머리말 버튼: 로그인은 코랄 주요 버튼, 테마 버튼은 흰색 */
+html[data-theme="clean"] .auth-btn{
+  background:#F03E4E;border-color:#F03E4E;color:#FFFFFF;font-weight:800;
+}
+html[data-theme="clean"] .auth-btn:hover{background:#D92B3B;border-color:#D92B3B}
+html[data-theme="clean"] .auth-btn.is-on{background:#FFFFFF;border-color:#E5E8EB;color:#191F28}
+html[data-theme="clean"] .auth-btn.is-on:hover{background:#F7F8FA}
+html[data-theme="clean"] .theme-toggle,
+html[data-theme="clean"] .theme-toggle[aria-pressed="true"]{
+  background:#FFFFFF;border-color:#E5E8EB;color:#4E5968;
+}
+html[data-theme="clean"] .theme-toggle:hover{background:#F7F8FA;color:#191F28}
+
+html[data-theme="clean"] .headline{color:#191F28;text-shadow:none}
+html[data-theme="clean"] .headline em{
+  color:#F03E4E;background:linear-gradient(transparent 78%, #FFE1E4 78%);text-shadow:none;
+}
+html[data-theme="clean"] .subline{color:#4E5968}
+
+/* 신뢰·상태 배지: 일반=연회색, 가게 확인됨=민트, 오늘 끝남=연코랄 */
+html[data-theme="clean"] .trust{background:#F2F4F6;border-color:#F2F4F6;color:#333D4B}
+html[data-theme="clean"] .trust .glyph{color:#4E5968}
+html[data-theme="clean"] .trust.green{background:#E8F7F0;border-color:#C9EEDD;color:#0E7A4E}
+html[data-theme="clean"] .trust.green .glyph{color:#0E7A4E}
+html[data-theme="clean"] .trust.hot{background:#FFF0F1;border-color:#FBD5D8;color:#D92B3B}
+html[data-theme="clean"] .trust.hot .glyph{color:#D92B3B}
+
+html[data-theme="clean"] .db-refresh{background:#FFFFFF;border-color:#C9EEDD;color:#0E7A4E}
+html[data-theme="clean"] .db-refresh:hover{background:#F4FBF8}
+html[data-theme="clean"] .db-bar.is-loading .db-dot{background:#0E7A4E}
+html[data-theme="clean"] .db-bar.is-error .db-refresh{background:#FFFFFF;border-color:#F6C7CC;color:#D92B3B}
+
+/* 상단 탭: 흰 탭바 + 연회색 트랙 + 활성 탭 코랄 */
+html[data-theme="clean"] .tabbar{background:#FFFFFF;box-shadow:0 1px 0 #E5E8EB}
+html[data-theme="clean"] .tabs{background:#F2F4F6;border-color:#E5E8EB;box-shadow:none}
+html[data-theme="clean"] .tab{color:#4E5968}
+html[data-theme="clean"] .tab:hover{color:#191F28}
+html[data-theme="clean"] .tab[aria-selected="true"]{
+  background:#F03E4E;color:#FFFFFF;box-shadow:0 2px 8px rgba(240,62,78,.28);
+}
+html[data-theme="clean"] .tab[aria-selected="true"]:hover{background:#D92B3B;color:#FFFFFF}
+
+html[data-theme="clean"] .search-box .search-ic{color:#8B95A1}
+html[data-theme="clean"] #q{background:#FFFFFF;border-color:#E5E8EB;color:#191F28}
+html[data-theme="clean"] #q::placeholder{color:#8B95A1}
+html[data-theme="clean"] #q:focus{border-color:#F03E4E;box-shadow:0 0 0 3px rgba(240,62,78,.14)}
+html[data-theme="clean"] #q::-webkit-search-cancel-button{filter:none}
+
+html[data-theme="clean"] .chip{background:#FFFFFF;border-color:#E5E8EB;color:#4E5968}
+html[data-theme="clean"] .chip:hover{background:#F7F8FA}
+html[data-theme="clean"] .chip.is-on{background:#191F28;border-color:#191F28;color:#FFFFFF}
+
+/* 티켓 카드: 순백 + 은은한 테두리·그림자, 절취 스텁은 #F4F6F8 */
+html[data-theme="clean"] .ticket{
+  background:#FFFFFF;border-color:#E5E8EB;
+  box-shadow:0 2px 10px rgba(17,24,39,.05);
+}
+html[data-theme="clean"] .ticket.is-reserved{border-color:#BFE9D6}
+html[data-theme="clean"] .ticket.just-added{animation:stampClean .9s ease-out 2}
+html[data-theme="clean"] .area .glyph,
+html[data-theme="clean"] .sheet-place .glyph{color:#8B95A1}
+html[data-theme="clean"] .v-badge.mine{background:#F2F4F6;border-color:#F2F4F6;color:#333D4B}
+html[data-theme="clean"] .pill{background:#F2F4F6;border-color:#F2F4F6;color:#333D4B}
+html[data-theme="clean"] .pill.slot{color:#333D4B}
+html[data-theme="clean"] .pill.slot .glyph{color:#8B95A1}
+html[data-theme="clean"] .pill.stock{background:#FFF0F1;border-color:#FFF0F1;color:#D92B3B}
+html[data-theme="clean"] .pill.countdown{background:#E8F7F0;border-color:#E8F7F0;color:#0E7A4E}
+html[data-theme="clean"] .pill.countdown.urgent{background:#FFF0F1;border-color:#FBD5D8;color:#D92B3B}
+html[data-theme="clean"] .pill.trust{background:#F2F4F6;border-color:#F2F4F6;color:#333D4B}
+html[data-theme="clean"] .pill.trust .glyph{color:#4E5968}
+html[data-theme="clean"] .t-price .sale,
+html[data-theme="clean"] .deal-prices .sale,
+html[data-theme="clean"] .disc-num,
+html[data-theme="clean"] .disc-pct{text-shadow:none}
+html[data-theme="clean"] .disc-label{color:#8B95A1}
+html[data-theme="clean"] .reserved-tag{background:#E8F7F0;border:1px solid #C9EEDD;color:#0E7A4E}
+html[data-theme="clean"] .fav-btn{background:#FFFFFF;border-color:#E5E8EB;color:#4E5968}
+html[data-theme="clean"] .fav-btn.is-on{background:#FFF0F1;border-color:#F03E4E;color:#D92B3B}
+
+html[data-theme="clean"] .empty{background:#FFFFFF;border-color:#E5E8EB}
+html[data-theme="clean"] .empty .art,
+html[data-theme="clean"] .form-head .art,
+html[data-theme="clean"] .escrow-head .art{filter:none}
+
+/* 올리기 폼 */
+html[data-theme="clean"] .form-card{
+  background:#FFFFFF;border-color:#E5E8EB;
+  box-shadow:0 2px 10px rgba(17,24,39,.05);
+}
+html[data-theme="clean"] .label{color:#333D4B}
+html[data-theme="clean"] .field input,
+html[data-theme="clean"] .field textarea{background:#FFFFFF;border-color:#E5E8EB;color:#191F28}
+html[data-theme="clean"] .field input:focus,
+html[data-theme="clean"] .field textarea:focus{border-color:#F03E4E;box-shadow:0 0 0 3px rgba(240,62,78,.14)}
+html[data-theme="clean"] .money-input{background:#FFFFFF;border-color:#E5E8EB}
+html[data-theme="clean"] .money-input:focus-within{border-color:#F03E4E;box-shadow:0 0 0 3px rgba(240,62,78,.14)}
+html[data-theme="clean"] .select-wrap select{background:#FFFFFF;border-color:#E5E8EB;color:#191F28}
+html[data-theme="clean"] .select-wrap select:focus{border-color:#F03E4E;box-shadow:0 0 0 3px rgba(240,62,78,.14)}
+html[data-theme="clean"] .select-wrap .glyph{color:#8B95A1}
+html[data-theme="clean"] .select-wrap option{background:#FFFFFF;color:#191F28}
+html[data-theme="clean"] .seg{background:#F2F4F6;border-color:#E5E8EB}
+html[data-theme="clean"] .seg-btn{color:#4E5968}
+html[data-theme="clean"] .seg-btn.is-on{background:#FFFFFF;color:#191F28;box-shadow:0 1px 3px rgba(17,24,39,.10)}
+html[data-theme="clean"] .field.has-error input,
+html[data-theme="clean"] .field.has-error .money-input{border-color:#D92B3B!important;box-shadow:0 0 0 2px rgba(217,43,59,.12)}
+html[data-theme="clean"] .calc{background:#F7F8FA;border-color:#E5E8EB}
+html[data-theme="clean"] .calc-row.total strong{text-shadow:none}
+
+/* 주요 액션 버튼: 코랄 레드 */
+html[data-theme="clean"] .submit-btn{
+  background:#F03E4E;color:#FFFFFF;
+  box-shadow:0 4px 12px rgba(240,62,78,.25);
+}
+html[data-theme="clean"] .submit-btn:hover{background:#D92B3B}
+html[data-theme="clean"] .submit-btn:active{
+  background:#D92B3B;transform:translateY(1px);
+  box-shadow:0 2px 6px rgba(240,62,78,.2);
+}
+html[data-theme="clean"] .btn.primary{
+  background:#F03E4E;color:#FFFFFF;
+  box-shadow:0 4px 12px rgba(240,62,78,.24);
+}
+html[data-theme="clean"] .btn.primary:hover{background:#D92B3B}
+html[data-theme="clean"] .btn.primary:active{background:#D92B3B}
+html[data-theme="clean"] .btn.ghost{background:#FFFFFF;border-color:#E5E8EB;color:#333D4B}
+html[data-theme="clean"] .btn.ghost:hover{background:#F7F8FA}
+html[data-theme="clean"] .btn.ghost.is-on{background:#FFF0F1;border-color:#F03E4E;color:#D92B3B}
+html[data-theme="clean"] .btn.ghost.danger{color:#D92B3B;border-color:#F6C7CC;background:#FFF0F1}
+html[data-theme="clean"] .btn.danger-solid{
+  background:#F03E4E;color:#FFFFFF;
+  box-shadow:0 4px 12px rgba(240,62,78,.24);
+}
+html[data-theme="clean"] .foot-mark{background:#FFFFFF;border-color:#E5E8EB;color:#4E5968}
+
+/* 상세·로그인 바텀시트 */
+html[data-theme="clean"] .auth-switch button{color:#F03E4E}
+html[data-theme="clean"] .sheet-backdrop{background:rgba(17,24,39,.42)}
+html[data-theme="clean"] .sheet{
+  background:#FFFFFF;border-top:1px solid #E5E8EB;
+  box-shadow:0 -18px 50px rgba(17,24,39,.18);
+}
+html[data-theme="clean"] .sheet-grip{background:#D1D6DB}
+html[data-theme="clean"] .sheet-close{background:#F2F4F6;border-color:#E5E8EB;color:#4E5968}
+html[data-theme="clean"] .deal-board{background:#F7F8FA;border-color:#E5E8EB}
+html[data-theme="clean"] .disc-stamp{
+  background:#F03E4E;color:#FFFFFF;
+  box-shadow:0 6px 16px rgba(240,62,78,.28);
+}
+html[data-theme="clean"] .block{background:#F7F8FA;border-color:#E5E8EB}
+html[data-theme="clean"] .block-title{color:#191F28}
+html[data-theme="clean"] .breakdown .minus dd{color:#4E5968}
+html[data-theme="clean"] .breakdown .total dd{text-shadow:none}
+html[data-theme="clean"] .delete-link{color:#D92B3B}
+
+/* 토스트: 어두운 차콜 + 흰 글씨 */
+html[data-theme="clean"] .toast{
+  background:#191F28;color:#FFFFFF;
+  box-shadow:0 10px 28px rgba(17,24,39,.25);
+}
+@keyframes stampClean{
+  0%{box-shadow:0 0 0 0 rgba(240,62,78,.42),0 2px 10px rgba(17,24,39,.05)}
+  100%{box-shadow:0 0 0 14px rgba(240,62,78,0),0 2px 10px rgba(17,24,39,.05)}
+}
+@media (min-width:760px){
+  html[data-theme="clean"] .sheet{border:1px solid #E5E8EB}
+}
 </style>
 </head>
 <body>
@@ -643,14 +855,14 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
       </div>
       <div class="head-actions">
         <button type="button" class="auth-btn" id="authBtn" aria-label="로그인 · 회원가입">로그인</button>
-        <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="빨강·노랑 테마로 바꾸기">❤️💛 레드·옐로</button>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="💚 딥그린 테마로 바꾸기">💚 딥그린</button>
       </div>
     </div>
     <h1 class="headline">안 가는 헬스장·오늘 빈방,<br><em>싸게 사고팔아요</em></h1>
     <p class="subline">남은 이용권 · 오늘 남은 자리 · 빈방 · 상품권</p>
     <div class="trust-row" aria-label="PASS MARKET 안전 장치">
       <span class="trust"><svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>돈 안전 보관</span>
-      <span class="trust"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>가게 확인됨</span>
+      <span class="trust green"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>가게 확인됨</span>
       <span class="trust hot"><svg class="glyph" aria-hidden="true"><use href="#glyph-clock"></use></svg>오늘 끝남</span>
     </div>
     <div class="db-bar is-loading" id="dbBar" role="status" aria-live="polite">
@@ -834,7 +1046,7 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   /* ================= 저장 키 · DB 설정 ================= */
   var DRAFT_KEY  = 'pm_draft';
   var TAB_KEY    = 'pm_tab';
-  var THEME_KEY  = 'pm_theme';
+  var THEME_KEY  = 'pm_theme_v3';
   var CLIENT_KEY = 'pm_client_token';
   var AUTH_KEY   = 'pm_auth';
   function favKey(id){ return 'pm_fav_' + id; }
@@ -1174,30 +1386,29 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
     updateDbText();
   }
 
-  /* ================= 테마 (딥그린 ↔ 레드·옐로) ================= */
+  /* ================= 테마 (깔끔한 기본 → 딥그린 → 레드·옐로 순환) ================= */
+  var THEME_NEXT  = { clean:'green', green:'red', red:'clean' };
+  var THEME_LABEL = { clean:'🤍 깔끔한 기본', green:'💚 딥그린', red:'❤️💛 레드·옐로' };
+  var THEME_COLOR = { clean:'#F4F6F8', green:'#0B3B2E', red:'#4A0D12' };
   function applyTheme(theme){
-    if (theme === 'red') {
-      document.documentElement.setAttribute('data-theme', 'red');
-      themeToggle.setAttribute('aria-pressed', 'true');
-      themeToggle.setAttribute('aria-label', '딥그린 테마로 바꾸기');
-      themeToggle.textContent = '💚 딥그린';
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', '#4A0D12');
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      themeToggle.setAttribute('aria-pressed', 'false');
-      themeToggle.setAttribute('aria-label', '빨강·노랑 테마로 바꾸기');
-      themeToggle.textContent = '❤️💛 레드·옐로';
-      var meta2 = document.querySelector('meta[name="theme-color"]');
-      if (meta2) meta2.setAttribute('content', '#0B3B2E');
-    }
+    if (theme !== 'green' && theme !== 'red') theme = 'clean';
+    document.documentElement.setAttribute('data-theme', theme);
+    var next = THEME_NEXT[theme];
+    themeToggle.setAttribute('aria-pressed', theme === 'clean' ? 'false' : 'true');
+    themeToggle.setAttribute('aria-label', THEME_LABEL[next] + ' 테마로 바꾸기');
+    themeToggle.textContent = THEME_LABEL[next];
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_COLOR[theme]);
   }
-  applyTheme(sessionGet(THEME_KEY) === 'red' ? 'red' : 'green');
+  var savedTheme = sessionGet(THEME_KEY);
+  applyTheme(savedTheme === 'green' || savedTheme === 'red' ? savedTheme : 'clean');
   themeToggle.addEventListener('click', function(){
-    var next = document.documentElement.getAttribute('data-theme') === 'red' ? 'green' : 'red';
+    var cur = document.documentElement.getAttribute('data-theme');
+    if (cur !== 'clean' && cur !== 'green' && cur !== 'red') cur = 'clean';
+    var next = THEME_NEXT[cur];
     applyTheme(next);
     sessionSet(THEME_KEY, next);
-    toast(next === 'red' ? '❤️💛 레드·옐로 테마로 바꿨어요' : '💚 딥그린 테마로 바꿨어요');
+    toast(THEME_LABEL[next] + ' 테마로 바꿨어요');
   });
 
   /* ================= 토스트 ================= */
