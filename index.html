@@ -1402,6 +1402,7 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
       var er = field.querySelector('.err');
       if (er) er.hidden = true;
     }
+    if (e.target && e.target.removeAttribute) e.target.removeAttribute('aria-invalid');
     if (authError && !authError.hidden) authError.hidden = true;
   });
 
