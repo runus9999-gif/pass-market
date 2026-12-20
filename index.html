@@ -133,6 +133,34 @@ input,select,textarea{font:inherit}
 .trust.hot{background:var(--pill-green-bg);border-color:var(--pill-green-line);color:var(--gold-bright)}
 .trust.hot .glyph{color:var(--gold-bright)}
 
+/* ---------- 실시간 DB 연결 상태 ---------- */
+.db-bar{
+  display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px 8px 7px 12px;border-radius:999px;
+  background:var(--pill-green-bg);border:1px solid var(--pill-green-line);color:var(--emerald-soft);
+  font-size:12px;font-weight:700;letter-spacing:.01em;min-width:0;
+  transition:border-color .2s,background .2s,color .2s;
+}
+.db-dot{
+  width:8px;height:8px;border-radius:50%;flex:none;
+  background:var(--emerald);box-shadow:0 0 0 3px rgba(47,191,138,.18);
+}
+.db-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.db-refresh{
+  margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;
+  min-height:32px;padding:0 10px;border-radius:999px;
+  border:1px solid var(--pill-green-line);background:rgba(255,255,255,.04);
+  color:var(--gold-bright);font-size:11.5px;font-weight:700;white-space:nowrap;
+  transition:transform .1s,opacity .2s;
+}
+.db-refresh:active{transform:scale(.96)}
+.db-refresh:disabled{opacity:.5;pointer-events:none}
+.db-refresh .glyph{width:13px;height:13px}
+.db-bar.is-loading .db-dot{background:var(--gold);animation:dbPulse 1s ease-in-out infinite}
+.db-bar.is-error{background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger)}
+.db-bar.is-error .db-dot{background:var(--danger);box-shadow:0 0 0 3px rgba(255,154,107,.18)}
+.db-bar.is-error .db-refresh{color:var(--danger);border-color:var(--danger-line)}
+@keyframes dbPulse{0%,100%{opacity:.35}50%{opacity:1}}
+
 /* ---------- 상단 탭 ---------- */
 .tabbar{
   position:sticky;top:0;z-index:40;margin:16px -16px 0;padding:10px 16px;
@@ -547,6 +575,7 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   <symbol id="glyph-map-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
   <symbol id="glyph-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></g></symbol>
   <symbol id="glyph-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C7 16.8 4 14 4 10.2 4 7.9 5.8 6 8.1 6c1.5 0 2.9.8 3.9 2.1C13 6.8 14.4 6 15.9 6 18.2 6 20 7.9 20 10.2c0 3.8-3 6.6-8 10.3z"/></g></symbol>
+  <symbol id="glyph-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></g></symbol>
   <!-- 장식 일러스트 (인라인 SVG) -->
   <symbol id="art-coupon" viewBox="0 0 64 64">
     <g transform="rotate(-14 32 32)">
@@ -591,6 +620,13 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
       <span class="trust"><svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>안전결제 · 양도가능</span>
       <span class="trust"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>매장 인증</span>
       <span class="trust hot"><svg class="glyph" aria-hidden="true"><use href="#glyph-clock"></use></svg>오늘 마감</span>
+    </div>
+    <div class="db-bar is-loading" id="dbBar" role="status" aria-live="polite">
+      <span class="db-dot" aria-hidden="true"></span>
+      <span class="db-text" id="dbText">DB에서 매물 불러오는 중…</span>
+      <button type="button" class="db-refresh" id="dbRefresh" aria-label="DB에서 새로고침">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg>새로고침
+      </button>
     </div>
   </header>
 
@@ -705,7 +741,7 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
 
   <footer class="foot">
     <p class="foot-mark">PASS MARKET · 회원권·동네 타임특가·숙박 빈방</p>
-    <p class="foot-note">PASS MARKET 동작 프로토타입 · 예시 매물과 가격으로 동작해요.</p>
+    <p class="foot-note">PASS MARKET 실시간 DB 연동 · 예약·매물 상태가 모든 기기에 함께 반영돼요.</p>
   </footer>
 
 </div>
@@ -726,13 +762,47 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
 (function(){
   'use strict';
 
-  /* ================= 저장 키 ================= */
-  var LS_SAVED  = 'pm_saved_items';
-  var DRAFT_KEY = 'pm_draft';
-  var TAB_KEY   = 'pm_tab';
-  var THEME_KEY = 'pm_theme';
-  function statusKey(id){ return 'pm_item_status_' + id; }
+  /* ================= 저장 키 · DB 설정 ================= */
+  var DRAFT_KEY  = 'pm_draft';
+  var TAB_KEY    = 'pm_tab';
+  var THEME_KEY  = 'pm_theme';
+  var CLIENT_KEY = 'pm_client_token';
   function favKey(id){ return 'pm_fav_' + id; }
+
+  /* ================= Supabase REST (fetch 기반) ================= */
+  var SUPABASE_URL = 'https://hczgteznwvzbkdhulmll.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_Ktj3XseqMPCt6tern5HRrw_Nd2JKATA';
+  var LISTINGS_API = SUPABASE_URL + '/rest/v1/listings';
+
+  function rest(query, opts){
+    opts = opts || {};
+    var headers = {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_KEY,
+      'Accept': 'application/json'
+    };
+    if (opts.body != null) headers['Content-Type'] = 'application/json';
+    if (opts.headers){
+      for (var k in opts.headers){
+        if (Object.prototype.hasOwnProperty.call(opts.headers, k)) headers[k] = opts.headers[k];
+      }
+    }
+    var init = { method: opts.method || 'GET', headers: headers };
+    if (opts.body != null) init.body = JSON.stringify(opts.body);
+    return fetch(LISTINGS_API + (query ? ('?' + query) : ''), init).then(function(res){
+      if (!res.ok){
+        return res.text().then(function(t){
+          var msg = t;
+          try { var j = JSON.parse(t); msg = j.message || j.hint || t; } catch(e){}
+          throw new Error('DB ' + res.status + ' · ' + String(msg || '').slice(0, 140));
+        });
+      }
+      return res.text().then(function(t){
+        if (!t) return null;
+        try { return JSON.parse(t); } catch(e){ return null; }
+      });
+    });
+  }
 
   function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
   function safeSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
@@ -741,50 +811,52 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   function sessionSet(k, v){ try { sessionStorage.setItem(k, v); } catch(e){} }
   function sessionRemove(k){ try { sessionStorage.removeItem(k); } catch(e){} }
 
-  /* ================= 기본 매물 ================= */
-  var BASE_ITEMS = [
-    { id:'d1', kind:'deal', cat:'운동', area:'면목동', place:'면목동 밸런스 필라테스',
-      title:'오늘 19:00 빈 타임 1회권', orig:45000, price:18000,
-      slot:'오늘 19:00', stock:'1자리 남음', endHour:21, verified:true,
-      memo:'오늘 19:00–19:50 그룹 필라테스 1회권. 매트 대여 포함, 수업 2시간 전까지 무료 취소 가능.' },
-    { id:'d2', kind:'deal', cat:'운동', area:'상봉역', place:'상봉역 바디핏 PT',
-      title:'1:1 PT 체험권 (60분)', orig:60000, price:25000,
-      slot:'오늘 20:00', stock:'2자리 남음', endHour:22, verified:true,
-      memo:'상봉역 3번 출구 도보 2분. 60분 1:1 체험 수업 + 인바디 측정 포함. 운동복·수건 대여 가능.' },
-    { id:'d3', kind:'deal', cat:'자동차', area:'묵동', place:'묵동 스피드 손세차',
-      title:'손세차 + 발수코팅 평일 빈 슬롯', orig:70000, price:39000,
-      slot:'오늘 17:00', stock:'3슬롯 남음', endHour:19, verified:true,
-      memo:'외부 손세차 + 유리 발수코팅. SUV·대형차 현장 5,000원 추가. 우천 시 다음 방문으로 이월.' },
-    { id:'d4', kind:'deal', cat:'뷰티', area:'망우동', place:'망우동 루미 네일',
-      title:'마감 케어권 (젤 제거 + 케어)', orig:50000, price:29000,
-      slot:'오늘 21:00', stock:'1자리 남음', endHour:23, verified:true,
-      memo:'오늘 마지막 빈 자리. 젤 제거 + 손톱 케어 + 오일 마사지 40분. 예약 후 1회 변경 가능.' },
-    { id:'h1', kind:'deal', cat:'숙박·빈방', area:'상봉역', place:'상봉역 부티크 모텔',
-      title:'[당일 빈방] 상봉역 부티크 모텔 디럭스 1박', orig:90000, price:49000,
-      slot:'오늘 22:00', stock:'2객실 남음', endHour:22, verified:true, badge:'숙박업 허가 · 안전결제',
-      memo:'상봉역 도보 3분. 당일 22:00 체크인 마감 특가, 2객실 남음. 숙박업 허가 업소 · 안전결제. 체크인 1시간 전까지 무료 취소, 퇴실은 다음 날 12:00.' },
-    { id:'h2', kind:'deal', cat:'숙박·빈방', area:'면목동', place:'면목동 호텔',
-      title:'[평일 대실] 면목동 호텔 스탠다드 4시간 빈 타임', orig:40000, price:22000,
-      slot:'오늘 18:00', stock:'3객실 남음', endHour:18, verified:true, badge:'숙박업 허가 · 안전결제',
-      memo:'평일 낮 4시간 대실. 오늘 18:00 이전 입실, 3객실 남음. 숙박업 허가 업소 · 안전결제. 주차 1대 무료, 퇴실 초과 시 30분당 10,000원 현장 결제.' },
+  function getClientToken(){
+    var t = safeGet(CLIENT_KEY);
+    if (!t){
+      try {
+        if (window.crypto && window.crypto.randomUUID) t = window.crypto.randomUUID();
+      } catch(e){}
+      if (!t) t = 'pm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+      safeSet(CLIENT_KEY, t);
+    }
+    return t;
+  }
 
-    { id:'p1', kind:'pass', cat:'운동', area:'중랑구', place:'중랑구 피트니스 클럽',
-      title:'헬스장 6개월 양도권', orig:480000, price:260000,
-      slot:'잔여 약 5개월', stock:'양도 1회 가능', verified:true,
-      memo:'2026년 12월 개시, 잔여 약 5개월(전체 6개월). 양도 수수료 없음, 명의 변경 가능. 락커·재등록은 별도.' },
-    { id:'p2', kind:'pass', cat:'상품권', area:'전국', place:'백화점 상품권',
-      title:'백화점 상품권 10만 원권', orig:100000, price:93000,
-      slot:'유효기간 3년', stock:'여러 장 보유', verified:false,
-      memo:'신세계·롯데 상품권 선택 가능. 액면 금액 100,000원권 1매. 안전결제 확인 후 발송.' },
-    { id:'p3', kind:'pass', cat:'운동', area:'면목동', place:'면목동 하루 요가',
-      title:'요가 30회 잔여권 (28회 남음)', orig:390000, price:210000,
-      slot:'유효기간 2027. 3. 31.', stock:'28회 잔여', verified:true,
-      memo:'정가 390,000원 30회권, 2회 사용 후 양도. 잔여 28회, 양도 명의 변경 가능.' },
-    { id:'p4', kind:'pass', cat:'이용권', area:'상봉동', place:'상봉역 스터디카페',
-      title:'스터디카페 100시간 이용권', orig:150000, price:89000,
-      slot:'잔여 96시간', stock:'1매', verified:true,
-      memo:'1인 전용 좌석, 24시간 이용 가능, 잔여 96시간. 양도 후 명의 변경 가능.' }
-  ];
+  /* ================= DB 행 ↔ 화면 매물 ================= */
+  function rowToItem(r){
+    var token = getClientToken();
+    return {
+      id: r.id,
+      kind: r.kind === 'pass' ? 'pass' : 'deal',
+      cat: r.cat || '기타',
+      place: r.place || '',
+      title: r.title || '',
+      orig: Number(r.orig) || 0,
+      price: Number(r.price) || 0,
+      leftCount: (r.left_count == null ? 1 : (Number(r.left_count) || 0)),
+      slot: r.time_label || '',
+      endHour: (r.end_hour == null ? null : Number(r.end_hour)),
+      endMin: (r.end_min == null ? 0 : Number(r.end_min)),
+      badge: r.badge || '',
+      memo: r.memo || '',
+      status: r.status || 'open',
+      resCode: r.res_code || null,
+      clientToken: r.client_token || null,
+      createdAt: r.created_at || null,
+      mine: !!r.client_token && r.client_token === token
+    };
+  }
+  function stockText(it){
+    var n = (it.leftCount == null) ? 1 : it.leftCount;
+    if (it.kind === 'deal'){
+      var unit = it.cat === LODGING_CAT ? '객실' : (it.cat === '자동차' ? '슬롯' : '자리');
+      return n + unit + ' 남음';
+    }
+    if (it.cat === '상품권') return n + '장 보유';
+    if (it.cat === '이용권') return n + '매';
+    return n + '회 잔여';
+  }
 
   /* ================= 유틸 ================= */
   function esc(s){
@@ -804,30 +876,39 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   function feeLabel(cat){ return cat === LODGING_CAT ? '예상 수수료 (숙박 10%)' : '예상 수수료 (5%)'; }
   function feeOf(price, cat){ return Math.round((Number(price) || 0) * feeRate(cat)); }
 
-  function readSaved(){
-    try {
-      var raw = localStorage.getItem(LS_SAVED);
-      if (!raw) return [];
-      var arr = JSON.parse(raw);
-      return Array.isArray(arr) ? arr : [];
-    } catch(e){ return []; }
-  }
-  function loadItems(){
-    var user = readSaved().filter(function(o){ return o && o.id && o.title; }).map(function(o){
-      o.mine = true; return o;
+  function loadFromDB(showToast){
+    if (dbLoading) return;
+    dbLoading = true;
+    setDbState('loading');
+    if (activeTab !== 'add' && !items.length) renderList();
+    rest('select=*&order=created_at.desc').then(function(rows){
+      dbLoading = false;
+      items = (Array.isArray(rows) ? rows : []).map(rowToItem);
+      setDbState('ok');
+      renderAll();
+      if (sheetOpen && currentId){
+        if (getItem(currentId)) renderSheet(currentId); else closeSheet();
+      }
+      if (showToast) toast('최신 매물 ' + items.length + '건으로 새로고침했어요');
+    }).catch(function(){
+      dbLoading = false;
+      setDbState('error');
+      renderAll();
+      if (showToast) toast('DB에 연결하지 못했어요 · 잠시 후 다시 시도해 주세요');
     });
-    return user.concat(BASE_ITEMS);
   }
 
-  var items = loadItems();
+  var items = [];
+  var dbState = 'loading';   /* 'loading' | 'ok' | 'error' */
+  var dbLoading = false;
   function getItem(id){ for (var i = 0; i < items.length; i++){ if (items[i].id === id) return items[i]; } return null; }
   function isFav(id){ return safeGet(favKey(id)) === '1'; }
-  function isReserved(id){ return safeGet(statusKey(id)) === 'reserved'; }
+  function isReserved(it){ return !!it && it.status === 'reserved'; }
 
   function remainingMs(it){
-    if (!it || it.kind !== 'deal' || !it.endHour) return null;
+    if (!it || it.kind !== 'deal' || it.endHour == null) return null;
     var now = new Date();
-    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), it.endHour, 0, 0, 0);
+    var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), it.endHour, it.endMin || 0, 0, 0);
     return end.getTime() - now.getTime();
   }
   function remainingText(it){
@@ -870,6 +951,9 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   var sheetClose = document.getElementById('sheetClose');
   var toastEl = document.getElementById('toast');
   var themeToggle = document.getElementById('themeToggle');
+  var dbBar = document.getElementById('dbBar');
+  var dbText = document.getElementById('dbText');
+  var dbRefresh = document.getElementById('dbRefresh');
 
   /* ================= 상태 ================= */
   var activeTab = sessionGet(TAB_KEY);
@@ -881,6 +965,24 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   var currentId = null;
   var lastFocus = null;
   var toastTimer = null;
+  var submitting = false;
+
+  /* ================= DB 상태 표시 ================= */
+  function updateDbText(){
+    if (!dbText) return;
+    if (dbState === 'loading') dbText.textContent = 'DB에서 매물 불러오는 중…';
+    else if (dbState === 'ok') dbText.textContent = '실시간 DB 연결됨 · 매물 ' + items.length + '건';
+    else dbText.textContent = 'DB 연결 실패 · 새로고침을 눌러 주세요';
+  }
+  function setDbState(state){
+    dbState = state;
+    if (dbBar){
+      dbBar.classList.toggle('is-loading', state === 'loading');
+      dbBar.classList.toggle('is-error', state === 'error');
+    }
+    if (dbRefresh) dbRefresh.disabled = (state === 'loading');
+    updateDbText();
+  }
 
   /* ================= 테마 (딥그린 ↔ 레드·옐로) ================= */
   function applyTheme(theme){
@@ -982,25 +1084,24 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   function badgeHTML(it){
     if (it.badge) return '<span class="v-badge"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>' + esc(it.badge) + '</span>';
     if (it.mine) return '<span class="v-badge mine">내가 올린 매물</span>';
-    if (it.verified) return '<span class="v-badge"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>매장 인증</span>';
     return '';
   }
   function placeText(it){
-    return it.area ? (it.area + ' · ' + it.place) : (it.place || '');
+    return it.place || '';
   }
   function metaHTML(it){
     var parts = [];
     if (it.kind === 'deal') {
       parts.push('<span class="pill slot"><svg class="glyph" aria-hidden="true"><use href="#glyph-clock"></use></svg>' + esc(it.slot || '') + '</span>');
-      parts.push('<span class="pill stock">' + esc(it.stock || '') + '</span>');
-      if (it.endHour) {
+      parts.push('<span class="pill stock">' + esc(stockText(it)) + '</span>');
+      if (it.endHour != null) {
         parts.push('<span class="pill countdown js-countdown' + (isUrgent(it) ? ' urgent' : '') + '" data-id="' + esc(it.id) + '">' + esc(remainingText(it)) + '</span>');
       } else {
         parts.push('<span class="pill trust"><svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>안전결제</span>');
       }
     } else {
       parts.push('<span class="pill slot"><svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>' + esc(it.slot || '') + '</span>');
-      parts.push('<span class="pill stock">' + esc(it.stock || '') + '</span>');
+      parts.push('<span class="pill stock">' + esc(stockText(it)) + '</span>');
       parts.push('<span class="pill trust"><svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>안전결제 · 양도가능</span>');
     }
     return parts.join('');
@@ -1008,7 +1109,7 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
 
   function cardHTML(it){
     var fav = isFav(it.id);
-    var res = isReserved(it.id);
+    var res = isReserved(it);
     var d = discount(it.price, it.orig);
     return '' +
     '<article class="ticket' + (res ? ' is-reserved' : '') + '" data-id="' + esc(it.id) + '" role="button" tabindex="0" aria-label="' + esc(it.title) + ' 상세 보기">' +
@@ -1037,10 +1138,29 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   function renderList(){
     var q = query.trim().toLowerCase();
     var label = activeTab === 'deal' ? '오늘 타임특가' : '회원권·상품권';
+    if (!items.length && dbState === 'loading'){
+      resultNote.textContent = label + ' 불러오는 중…';
+      listEl.innerHTML =
+        '<div class="empty">' +
+          '<p class="empty-title">매물을 불러오고 있어요</p>' +
+          '<p class="empty-desc">실시간 DB에 연결하는 중입니다.</p>' +
+        '</div>';
+      return;
+    }
+    if (!items.length && dbState === 'error'){
+      resultNote.textContent = label + ' 0개 · DB 연결 실패';
+      listEl.innerHTML =
+        '<div class="empty">' +
+          '<p class="empty-title">DB에 연결하지 못했어요</p>' +
+          '<p class="empty-desc">잠시 후 새로고침을 눌러 다시 시도해 주세요.</p>' +
+          '<div class="empty-actions"><button type="button" class="btn ghost" data-retry-db><svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg>새로고침</button></div>' +
+        '</div>';
+      return;
+    }
     var list = items.filter(function(it){ return it.kind === activeTab; });
     if (activeCat !== '전체') list = list.filter(function(it){ return (it.cat || '기타') === activeCat; });
     if (q) list = list.filter(function(it){
-      return [it.title, it.place, it.area, it.memo].filter(Boolean).join(' ').toLowerCase().indexOf(q) >= 0;
+      return [it.title, it.place, it.memo].filter(Boolean).join(' ').toLowerCase().indexOf(q) >= 0;
     });
 
     resultNote.textContent = label + ' ' + list.length + '개' + ((q || activeCat !== '전체') ? ' · 필터 적용 중' : '');
@@ -1083,6 +1203,9 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   listEl.addEventListener('click', function(e){
     var fav = e.target.closest('[data-fav]');
     if (fav){ e.stopPropagation(); toggleFav(fav.getAttribute('data-fav')); return; }
+    if (e.target.closest('[data-retry-db]')){
+      loadFromDB(true); return;
+    }
     if (e.target.closest('[data-reset-filter]')){
       query = ''; qInput.value = ''; activeCat = '전체';
       renderAll(); return;
@@ -1119,41 +1242,109 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
     toast(next ? '찜한 매물에 담았어요' : '찜을 해제했어요');
   }
 
+  var busy = {};
+  function makeResCode(){
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var out = '';
+    try {
+      if (window.crypto && window.crypto.getRandomValues){
+        var buf = new Uint32Array(5);
+        window.crypto.getRandomValues(buf);
+        for (var i = 0; i < buf.length; i++) out += chars.charAt(buf[i] % chars.length);
+      }
+    } catch(e){}
+    while (out.length < 5) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return 'PM-' + out;
+  }
+
+  function applyItemRow(row){
+    if (!row || !row.id) return;
+    var next = rowToItem(row);
+    for (var i = 0; i < items.length; i++){
+      if (items[i].id === next.id){ items[i] = next; return; }
+    }
+    items.unshift(next);
+  }
+
   function reserveItem(id){
-    if (!getItem(id)) return;
-    safeSet(statusKey(id), 'reserved');
-    renderList();
-    renderSheet(id);
-    toast('예약이 접수됐어요 · 대금은 이용 완료까지 보관돼요');
+    var it = getItem(id);
+    if (!it || busy[id]) return;
+    busy[id] = true;
+    var code = makeResCode();
+    var btn = sheetBody.querySelector('[data-confirm-reserve]');
+    if (btn){ btn.disabled = true; btn.textContent = '예약 처리 중…'; }
+    rest('id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { 'Prefer': 'return=representation' },
+      body: { status: 'reserved', res_code: code }
+    }).then(function(rows){
+      busy[id] = false;
+      if (rows && rows.length) applyItemRow(rows[0]);
+      updateDbText();
+      renderList();
+      if (currentId === id) renderSheet(id);
+      toast('예약이 접수됐어요 · 대금은 이용 완료까지 보관돼요');
+    }).catch(function(){
+      busy[id] = false;
+      if (currentId === id) renderSheet(id);
+      toast('예약을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요');
+    });
   }
   function cancelReserve(id){
-    if (!getItem(id)) return;
-    if (!isReserved(id)) return;
-    safeRemove(statusKey(id));
-    renderList();
-    renderSheet(id);
-    toast('예약을 취소했어요');
+    var it = getItem(id);
+    if (!it || busy[id] || !isReserved(it)) return;
+    busy[id] = true;
+    var btn = sheetBody.querySelector('[data-cancel-reserve]');
+    if (btn){ btn.disabled = true; btn.textContent = '취소 처리 중…'; }
+    rest('id=eq.' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { 'Prefer': 'return=representation' },
+      body: { status: 'open', res_code: null }
+    }).then(function(rows){
+      busy[id] = false;
+      if (rows && rows.length) applyItemRow(rows[0]);
+      renderList();
+      if (currentId === id) renderSheet(id);
+      toast('예약을 취소했어요');
+    }).catch(function(){
+      busy[id] = false;
+      if (currentId === id) renderSheet(id);
+      toast('예약 취소에 실패했어요 · 잠시 후 다시 시도해 주세요');
+    });
   }
 
   function deleteItem(id){
-    var saved = readSaved().filter(function(o){ return o && o.id !== id; });
-    safeSet(LS_SAVED, JSON.stringify(saved));
-    safeRemove(favKey(id));
-    safeRemove(statusKey(id));
-    items = loadItems();
-    closeSheet();
-    renderAll();
-    toast('매물을 삭제했어요');
+    if (!getItem(id) || busy['del:' + id]) return;
+    busy['del:' + id] = true;
+    var btn = sheetBody.querySelector('[data-confirm-delete]');
+    if (btn){ btn.disabled = true; btn.textContent = '삭제 중…'; }
+    rest('id=eq.' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: { 'Prefer': 'return=minimal' }
+    }).then(function(){
+      busy['del:' + id] = false;
+      items = items.filter(function(o){ return o.id !== id; });
+      safeRemove(favKey(id));
+      closeSheet();
+      renderAll();
+      updateDbText();
+      toast('매물을 삭제했어요');
+    }).catch(function(){
+      busy['del:' + id] = false;
+      if (sheetOpen) renderSheet(id);
+      toast('매물을 삭제하지 못했어요 · 잠시 후 다시 시도해 주세요');
+    });
   }
 
   /* ================= 상세 시트 ================= */
   function reserveCode(it){
+    if (it.resCode) return it.resCode;
     return 'PM-' + String(it.id).replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(-4);
   }
 
   function sheetHTML(it){
     var fav = isFav(it.id);
-    var res = isReserved(it.id);
+    var res = isReserved(it);
     var d = discount(it.price, it.orig);
     var fee = feeOf(it.price, it.cat);
     var payout = it.price - fee;
@@ -1224,8 +1415,8 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
       '</div>' +
     '</div>' +
 
-    (it.mine ?
-      '<button type="button" class="delete-link" data-ask-delete="' + esc(it.id) + '">내가 올린 매물 삭제</button>' +
+    ((it.mine || it.clientToken) ?
+      '<button type="button" class="delete-link" data-ask-delete="' + esc(it.id) + '">' + (it.mine ? '내가 올린 매물 삭제' : '매물 삭제') + '</button>' +
       '<div class="confirm-box danger-box" id="deleteBox" hidden>' +
         '<p class="confirm-desc">이 매물을 목록에서 삭제할까요? 저장된 찜과 예약 상태도 함께 지워져요.</p>' +
         '<div class="confirm-actions">' +
@@ -1470,52 +1661,69 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
       return;
     }
 
+    if (submitting) return;
+    submitting = true;
     var newKind = formKind;
     var id = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    var item = {
+    var row = {
       id: id,
       kind: newKind,
-      cat: fCat.value || '기타',
-      area: '',
-      place: place,
       title: title,
+      cat: fCat.value || '기타',
+      place: place,
       orig: orig,
       price: price,
-      slot: newKind === 'deal' ? '오늘 빈 시간' : '양도·사용 가능',
-      stock: newKind === 'deal' ? '수량 확인' : '양도 가능',
-      verified: false,
-      mine: true,
+      left_count: 1,
+      time_label: newKind === 'deal' ? '오늘 빈 시간' : '양도·사용 가능',
+      end_hour: null,
+      end_min: null,
+      badge: '',
       memo: fMemo.value.trim(),
-      createdAt: Date.now()
+      status: 'open',
+      res_code: null,
+      client_token: getClientToken()
     };
+    var submitBtn = addForm.querySelector('.submit-btn');
+    var submitHTML = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn){ submitBtn.disabled = true; submitBtn.textContent = '등록 중…'; }
 
-    /* 저장은 사용자 조작(등록) 시점에만 */
-    var saved = readSaved();
-    saved.unshift(item);
-    safeSet(LS_SAVED, JSON.stringify(saved));
-    items = loadItems();
+    rest('', {
+      method: 'POST',
+      headers: { 'Prefer': 'return=representation' },
+      body: row
+    }).then(function(rows){
+      submitting = false;
+      if (submitBtn){ submitBtn.disabled = false; submitBtn.innerHTML = submitHTML; }
+      if (rows && rows.length) applyItemRow(rows[0]);
+      else applyItemRow(row);
 
-    addForm.reset();
-    setKind('deal');
-    clearErrors();
-    updateCalc();
-    sessionRemove(DRAFT_KEY);
+      addForm.reset();
+      setKind('deal');
+      clearErrors();
+      updateCalc();
+      sessionRemove(DRAFT_KEY);
 
-    activeTab = newKind;
-    activeCat = '전체';
-    query = '';
-    qInput.value = '';
-    sessionSet(TAB_KEY, activeTab);
-    renderAll();
-    toast('매물을 등록했어요 · 목록에 바로 올라갔어요');
+      activeTab = newKind;
+      activeCat = '전체';
+      query = '';
+      qInput.value = '';
+      sessionSet(TAB_KEY, activeTab);
+      if (dbState === 'ok') updateDbText();
+      renderAll();
+      toast('매물을 등록했어요 · DB에 저장되고 목록에 바로 올라갔어요');
 
-    requestAnimationFrame(function(){
-      var card = listEl.querySelector('.ticket[data-id="' + id + '"]');
-      if (card){
-        if (card.scrollIntoView) card.scrollIntoView({behavior:'smooth', block:'center'});
-        card.classList.add('just-added');
-        setTimeout(function(){ card.classList.remove('just-added'); }, 2200);
-      }
+      requestAnimationFrame(function(){
+        var card = listEl.querySelector('.ticket[data-id="' + id + '"]');
+        if (card){
+          if (card.scrollIntoView) card.scrollIntoView({behavior:'smooth', block:'center'});
+          card.classList.add('just-added');
+          setTimeout(function(){ card.classList.remove('just-added'); }, 2200);
+        }
+      });
+    }).catch(function(){
+      submitting = false;
+      if (submitBtn){ submitBtn.disabled = false; submitBtn.innerHTML = submitHTML; }
+      toast('매물 등록에 실패했어요 · 잠시 후 다시 시도해 주세요');
     });
   });
 
@@ -1543,6 +1751,12 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
 
   /* ================= 시작 ================= */
   renderAll();
+  setDbState('loading');
+  loadFromDB(false);
+  dbRefresh.addEventListener('click', function(){ loadFromDB(true); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') loadFromDB(false);
+  });
   setInterval(function(){
     if (activeTab !== 'add') updateCountdowns();
   }, 30000);
