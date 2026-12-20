@@ -1291,7 +1291,7 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   }
 
   function showAuthError(name, msg){
-    var errEl = name === 'form' ? authError : document.getElementById('err-auth' + name);
+    var errEl = name === 'form' ? authError : (name === 'email' ? document.getElementById('err-authEmail') : (name === 'password' ? document.getElementById('err-authPassword') : null));
     var input = name === 'email' ? authEmail : (name === 'password' ? authPassword : null);
     if (errEl){ errEl.textContent = msg; errEl.hidden = false; }
     if (input){
