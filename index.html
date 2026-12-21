@@ -15,7 +15,7 @@ try{
   }
 }catch(e){}
 </script>
-<meta name="description" content="PASS MARKET - 안 쓰는 이용권·빈자리 사고파는 곳">
+<meta name="description" content="PASS MARKET - 빈 곳은 현금으로, 찾는 사람은 반값으로. 버릴 뻔한 시간·공간·이용권을 싸게 사고파는 거래소">
 <title>PASS MARKET</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -261,6 +261,8 @@ html[data-theme="red"] .tabs{background:rgba(26,4,6,.74)}
 }
 .chip:active{transform:scale(.96)}
 .chip.is-on{background:var(--pill-green-bg);border-color:var(--gold);color:var(--gold-bright)}
+.cat-hint{margin:6px 2px 0;font-size:11.5px;font-weight:600;color:var(--muted-2);letter-spacing:.01em;line-height:1.35}
+.cat-hint strong{color:var(--gold-bright);font-weight:800}
 
 /* ---------- 전국 지역 필터 ---------- */
 .region-block{
@@ -877,15 +879,15 @@ html[data-theme="clean"] .toast{
       <svg class="brand-art art" width="46" height="46" viewBox="0 0 64 64" aria-hidden="true"><use href="#art-coupon"></use></svg>
       <div class="brand-text">
         <span class="brand-name">PASS MARKET</span>
-        <span class="brand-desc">안 쓰는 이용권·빈자리 사고파는 곳</span>
+        <span class="brand-desc">전국 어디서나 · 회원권 · 빈방 · 모든 공간대여</span>
       </div>
       <div class="head-actions">
         <button type="button" class="auth-btn" id="authBtn" aria-label="로그인 · 회원가입">로그인</button>
         <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="❤️💛 레드·옐로 테마로 바꾸기">❤️💛 레드·옐로</button>
       </div>
     </div>
-    <h1 class="headline">안 가는 헬스장·오늘 빈방,<br><em>싸게 사고팔아요</em></h1>
-    <p class="subline">전국 어디서나 · 이용권 · 빈자리 · 빈방 · 상품권</p>
+    <h1 class="headline">빈 곳은 <em>현금으로</em>,<br>찾는 사람은 <em>반값으로</em></h1>
+    <p class="subline">버릴 뻔한 시간·공간·이용권을 싸게 사고파는 거래소</p>
     <div class="trust-row" aria-label="PASS MARKET 안전 장치">
       <span class="trust"><svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>돈 안전 보관</span>
       <span class="trust green"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>가게 확인됨</span>
@@ -918,7 +920,7 @@ html[data-theme="clean"] .toast{
   <section class="panel" id="browsePanel" role="tabpanel" aria-labelledby="tab-deal">
     <div class="search-box">
       <svg class="glyph search-ic" aria-hidden="true"><use href="#glyph-search"></use></svg>
-      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="어디나 뭐 찾으세요? (예: 헬스장, 강남역)" aria-label="글 검색">
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="어디나 뭐 찾으세요? (예: 헬스장, 파티룸, 강남역)" aria-label="글 검색">
     </div>
     <div class="region-block" aria-label="전국 지역으로 찾기">
       <div class="region-head">
@@ -928,6 +930,7 @@ html[data-theme="clean"] .toast{
       <div class="region-chips" id="regionChips" role="group" aria-label="전국 지역 고르기"></div>
     </div>
     <div class="chips" id="chips" role="group" aria-label="분야 고르기"></div>
+    <p class="cat-hint" id="catHint"><strong>모든 공간대여</strong> · 파티룸 · 연습실 · 회의실 · 스튜디오까지</p>
     <p class="result-note" id="resultNote"></p>
     <div class="list" id="list"></div>
   </section>
@@ -938,7 +941,7 @@ html[data-theme="clean"] .toast{
       <div class="form-head">
         <svg class="art" width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><use href="#art-ticket-roll"></use></svg>
         <div>
-          <h2>빈 시간, 남는 회원권을 올려 보세요</h2>
+          <h2>빈 시간·남는 회원권·빈 공간을 올려 보세요</h2>
           <p>원래 가격과 파는 가격을 넣으면 할인과 내가 받을 돈을 바로 계산해 드려요.</p>
         </div>
       </div>
@@ -995,6 +998,7 @@ html[data-theme="clean"] .toast{
               <option value="상품권">상품권</option>
               <option value="이용권">이용권</option>
               <option value="숙박·빈방">숙박·빈방</option>
+              <option value="모든 공간대여">모든 공간대여 (파티룸·연습실·회의실 등)</option>
               <option value="기타">기타</option>
             </select>
             <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
@@ -1034,7 +1038,7 @@ html[data-theme="clean"] .toast{
   </section>
 
   <footer class="foot">
-    <p class="foot-mark">PASS MARKET · 안 쓰는 이용권·빈자리 사고파는 곳</p>
+    <p class="foot-mark">PASS MARKET · 빈 곳은 현금으로, 찾는 사람은 반값으로</p>
     <p class="foot-note">올린 글과 예약은 모든 폰에서 바로 같이 보여요.</p>
   </footer>
 
@@ -1288,6 +1292,7 @@ html[data-theme="clean"] .toast{
     var n = (it.leftCount == null) ? 1 : it.leftCount;
     if (it.kind === 'deal'){
       if (it.cat === LODGING_CAT) return '방 ' + n + '개 남음';
+      if (it.cat === SPACE_CAT) return n + '곳 남음';
       return n + '자리 남음';
     }
     if (it.cat === '상품권') return n + '장 남음';
@@ -1308,6 +1313,7 @@ html[data-theme="clean"] .toast{
     return Math.max(0, Math.round((1 - price / orig) * 100));
   }
   var LODGING_CAT = '숙박·빈방';
+  var SPACE_CAT = '모든 공간대여';
   function feeRate(cat){ return cat === LODGING_CAT ? 0.10 : 0.05; }
   function feeRatePct(cat){ return cat === LODGING_CAT ? 10 : 5; }
   function feeLabel(cat){ return cat === LODGING_CAT ? '앱 이용료 (숙박 10%)' : '앱 이용료 (5%)'; }
@@ -1766,6 +1772,9 @@ html[data-theme="clean"] .toast{
   function renderChips(){
     var seen = {};
     var cats = ['전체'];
+    /* 모든 공간대여는 아직 글이 없어도 필터에 항상 보이게 한다 */
+    seen[SPACE_CAT] = true;
+    cats.push(SPACE_CAT);
     items.forEach(function(it){
       if (it.kind !== activeTab) return;
       if (!matchesRegion(it)) return;
@@ -1872,14 +1881,14 @@ html[data-theme="clean"] .toast{
     if (activeRegion !== '전체') list = list.filter(matchesRegion);
     if (activeCat !== '전체') list = list.filter(function(it){ return (it.cat || '기타') === activeCat; });
     if (q) list = list.filter(function(it){
-      return [it.title, it.place, it.memo].filter(Boolean).join(' ').toLowerCase().indexOf(q) >= 0;
+      return [it.title, it.place, it.memo, it.cat].filter(Boolean).join(' ').toLowerCase().indexOf(q) >= 0;
     });
 
     resultNote.textContent = label + ' ' + list.length + '개' + (activeRegion !== '전체' ? ' · ' + activeRegion + ' 지역' : '') + ((q || activeCat !== '전체') ? ' · 조건에 맞춘 결과' : '');
 
     if (!list.length){
-      var emptyTitle = q ? '찾는 글이 없어요' : (activeRegion !== '전체' && activeCat === '전체' ? activeRegion + '에는 글이 아직 없어요' : '이 조건에 맞는 글이 아직 없어요');
-      var emptyDesc = q ? '다른 말로 찾아보거나 검색 조건을 지워 보세요.' : (activeRegion !== '전체' ? '다른 지역을 골라보거나 첫 글을 직접 올려 보세요.' : '첫 글을 직접 올려 보세요.');
+      var emptyTitle = q ? '찾는 글이 없어요' : (activeCat === SPACE_CAT ? '모든 공간대여 글이 아직 없어요' : (activeRegion !== '전체' && activeCat === '전체' ? activeRegion + '에는 글이 아직 없어요' : '이 조건에 맞는 글이 아직 없어요'));
+      var emptyDesc = q ? '다른 말로 찾아보거나 검색 조건을 지워 보세요.' : (activeCat === SPACE_CAT ? '파티룸·연습실·회의실·스튜디오 등 첫 공간을 직접 올려 보세요.' : (activeRegion !== '전체' ? '다른 지역을 골라보거나 첫 글을 직접 올려 보세요.' : '첫 글을 직접 올려 보세요.'));
       listEl.innerHTML =
         '<div class="empty">' +
           '<svg class="art" width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><use href="#art-ticket-roll"></use></svg>' +
