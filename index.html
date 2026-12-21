@@ -260,6 +260,21 @@ html[data-theme="red"] .tabs{background:rgba(26,4,6,.74)}
 }
 .chip:active{transform:scale(.96)}
 .chip.is-on{background:var(--pill-green-bg);border-color:var(--gold);color:var(--gold-bright)}
+
+/* ---------- 전국 지역 필터 ---------- */
+.region-block{
+  margin-top:12px;padding:10px 12px 8px;border-radius:16px;min-width:0;
+  background:var(--surface-deep);border:1px solid var(--card-line);
+}
+.region-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px;min-width:0}
+.region-label{font-size:12.5px;font-weight:800;color:var(--ink-strong);letter-spacing:.01em;white-space:nowrap}
+.region-hint{font-size:11.5px;font-weight:600;color:var(--muted-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.region-chips{
+  display:flex;gap:7px;margin:8px -12px 0;padding:1px 12px 3px;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;
+}
+.region-chips::-webkit-scrollbar{display:none}
+.region-chips .chip{min-height:40px;padding:0 13px;font-size:12.5px}
 .result-note{margin:12px 2px 10px;font-size:12.5px;font-weight:600;color:var(--muted-2);min-height:18px}
 
 /* ---------- 티켓 카드 ---------- */
@@ -680,6 +695,14 @@ html[data-theme="clean"] .chip{background:#FFFFFF;border-color:#E5E8EB;color:#4E
 html[data-theme="clean"] .chip:hover{background:#F7F8FA}
 html[data-theme="clean"] .chip.is-on{background:#191F28;border-color:#191F28;color:#FFFFFF}
 
+/* 전국 지역 필터: 흰 카드 안 연회색 칩, 선택하면 코랄 레드 */
+html[data-theme="clean"] .region-block{background:#FFFFFF;border-color:#E5E8EB;box-shadow:0 2px 10px rgba(17,24,39,.05)}
+html[data-theme="clean"] .region-label{color:#191F28}
+html[data-theme="clean"] .region-hint{color:#8B95A1}
+html[data-theme="clean"] .region-chips .chip{background:#F2F4F6;border-color:#F2F4F6;color:#4E5968}
+html[data-theme="clean"] .region-chips .chip:hover{background:#E9ECEF}
+html[data-theme="clean"] .region-chips .chip.is-on{background:#F03E4E;border-color:#F03E4E;color:#FFFFFF}
+
 /* 티켓 카드: 순백 + 은은한 테두리·그림자, 절취 스텁은 #F4F6F8 */
 html[data-theme="clean"] .ticket{
   background:#FFFFFF;border-color:#E5E8EB;
@@ -859,7 +882,7 @@ html[data-theme="clean"] .toast{
       </div>
     </div>
     <h1 class="headline">안 가는 헬스장·오늘 빈방,<br><em>싸게 사고팔아요</em></h1>
-    <p class="subline">남은 이용권 · 오늘 남은 자리 · 빈방 · 상품권</p>
+    <p class="subline">전국 어디서나 · 남은 이용권 · 오늘 남은 자리 · 빈방 · 상품권</p>
     <div class="trust-row" aria-label="PASS MARKET 안전 장치">
       <span class="trust"><svg class="glyph" aria-hidden="true"><use href="#glyph-lock"></use></svg>돈 안전 보관</span>
       <span class="trust green"><svg class="glyph" aria-hidden="true"><use href="#glyph-check-circle"></use></svg>가게 확인됨</span>
@@ -892,7 +915,14 @@ html[data-theme="clean"] .toast{
   <section class="panel" id="browsePanel" role="tabpanel" aria-labelledby="tab-deal">
     <div class="search-box">
       <svg class="glyph search-ic" aria-hidden="true"><use href="#glyph-search"></use></svg>
-      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="어디나 뭐 찾으세요? (예: 헬스장, 면목동)" aria-label="글 검색">
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="어디나 뭐 찾으세요? (예: 헬스장, 강남역)" aria-label="글 검색">
+    </div>
+    <div class="region-block" aria-label="전국 지역으로 찾기">
+      <div class="region-head">
+        <span class="region-label">지역으로 찾기</span>
+        <span class="region-hint">전국 주요 상권 · 원하는 지역을 눌러 보세요</span>
+      </div>
+      <div class="region-chips" id="regionChips" role="group" aria-label="전국 지역 고르기"></div>
     </div>
     <div class="chips" id="chips" role="group" aria-label="분야 고르기"></div>
     <p class="result-note" id="resultNote"></p>
@@ -929,9 +959,26 @@ html[data-theme="clean"] .toast{
           <span class="err" id="err-title" hidden></span>
         </label>
 
+        <div class="field">
+          <label class="label" for="f-region">지역 (시·도)</label>
+          <div class="select-wrap">
+            <select id="f-region">
+              <option value="서울">서울</option>
+              <option value="경기·인천">경기·인천</option>
+              <option value="부산·경남">부산·경남</option>
+              <option value="대구·경북">대구·경북</option>
+              <option value="대전·충청">대전·충청</option>
+              <option value="광주·전라">광주·전라</option>
+              <option value="강원·제주">강원·제주</option>
+              <option value="전국">전국 (어디서나 쓰는 상품권 등)</option>
+            </select>
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </div>
+        </div>
+
         <label class="field" for="f-place">
-          <span class="label">동네 · 가게 이름</span>
-          <input id="f-place" type="text" maxlength="40" placeholder="예: 면목동 · 밸런스 필라테스" autocomplete="off">
+          <span class="label">상세 동네 · 가게 이름</span>
+          <input id="f-place" type="text" maxlength="40" placeholder="예: 강남역 · 강남 필라테스" autocomplete="off">
           <span class="err" id="err-place" hidden></span>
         </label>
 
@@ -1207,6 +1254,7 @@ html[data-theme="clean"] .toast{
       id: r.id,
       kind: r.kind === 'pass' ? 'pass' : 'deal',
       cat: r.cat || '기타',
+      region: r.region || '',
       place: r.place || '',
       title: r.title || '',
       orig: Number(r.orig) || 0,
@@ -1316,11 +1364,13 @@ html[data-theme="clean"] .toast{
   var browsePanel = document.getElementById('browsePanel');
   var addPanel = document.getElementById('addPanel');
   var chipsEl = document.getElementById('chips');
+  var regionChipsEl = document.getElementById('regionChips');
   var qInput = document.getElementById('q');
   var resultNote = document.getElementById('resultNote');
   var listEl = document.getElementById('list');
   var addForm = document.getElementById('addForm');
   var fTitle = document.getElementById('f-title');
+  var fRegion = document.getElementById('f-region');
   var fPlace = document.getElementById('f-place');
   var fCat = document.getElementById('f-cat');
   var fOrig = document.getElementById('f-orig');
@@ -1357,6 +1407,37 @@ html[data-theme="clean"] .toast{
   var activeTab = sessionGet(TAB_KEY);
   if (activeTab !== 'deal' && activeTab !== 'pass' && activeTab !== 'add') activeTab = 'deal';
   var activeCat = '전체';
+  var activeRegion = '전체';
+  var REGIONS = ['전체','서울','경기·인천','부산·경남','대구·경북','대전·충청','광주·전라','강원·제주'];
+  var PLACE_HINTS = {
+    '서울':'예: 강남역 · 강남 필라테스',
+    '경기·인천':'예: 분당 서현역 · 호텔오름',
+    '부산·경남':'예: 해운대 · 오션호텔',
+    '대구·경북':'예: 동성로 · 필라테스',
+    '대전·충청':'예: 둔산동 · 루미 네일',
+    '광주·전라':'예: 상무지구 · 피트니스',
+    '강원·제주':'예: 제주시 · 비즈니스 호텔',
+    '전국':'예: 전국 · 백화점 상품권'
+  };
+  function regionOf(it){
+    var r = (it && it.region) ? String(it.region) : '';
+    if (REGIONS.indexOf(r) > 0 || r === '전국') return r;
+    var s = [it && it.place, it && it.title, it && it.memo].filter(Boolean).join(' ');
+    if (/전국|온라인/.test(s)) return '전국';
+    if (/서울|중랑|면목|상봉|망우|묵동|강남|홍대|마포|잠실|송파|용산|성수|건대|여의도/.test(s)) return '서울';
+    if (/경기|인천|분당|판교|수원|일산|부천|송도|서현|정자/.test(s)) return '경기·인천';
+    if (/부산|해운대|서면|광안|창원|김해|양산|울산/.test(s)) return '부산·경남';
+    if (/대구|동성로|경북|포항|경주/.test(s)) return '대구·경북';
+    if (/대전|둔산|충청|천안|청주|세종|충남|충북/.test(s)) return '대전·충청';
+    if (/광주|상무|전라|전주|여수|순천|전남|전북/.test(s)) return '광주·전라';
+    if (/강원|강릉|춘천|속초|제주|서귀포/.test(s)) return '강원·제주';
+    return '';
+  }
+  function matchesRegion(it){
+    if (activeRegion === '전체') return true;
+    var r = regionOf(it);
+    return r === activeRegion || r === '전국';
+  }
   var query = '';
   var formKind = 'deal';
   var sheetOpen = false;
@@ -1657,12 +1738,34 @@ html[data-theme="clean"] .toast{
     next.click();
   });
 
+  /* ================= 렌더: 전국 지역 필터 ================= */
+  function renderRegionChips(){
+    if (!regionChipsEl) return;
+    regionChipsEl.innerHTML = REGIONS.map(function(r){
+      var on = r === activeRegion;
+      return '<button type="button" class="chip' + (on ? ' is-on' : '') + '" data-region="' + esc(r) + '" aria-pressed="' + on + '">' + esc(r) + '</button>';
+    }).join('');
+  }
+  if (regionChipsEl){
+    regionChipsEl.addEventListener('click', function(e){
+      var chip = e.target.closest('.chip');
+      if (!chip) return;
+      var next = chip.getAttribute('data-region');
+      if (REGIONS.indexOf(next) < 0) return;
+      activeRegion = next;
+      renderRegionChips();
+      renderChips();
+      renderList();
+    });
+  }
+
   /* ================= 렌더: 카테고리 칩 ================= */
   function renderChips(){
     var seen = {};
     var cats = ['전체'];
     items.forEach(function(it){
       if (it.kind !== activeTab) return;
+      if (!matchesRegion(it)) return;
       var c = it.cat || '기타';
       if (!seen[c]) { seen[c] = true; cats.push(c); }
     });
@@ -1763,20 +1866,24 @@ html[data-theme="clean"] .toast{
       return;
     }
     var list = items.filter(function(it){ return it.kind === activeTab; });
+    if (activeRegion !== '전체') list = list.filter(matchesRegion);
     if (activeCat !== '전체') list = list.filter(function(it){ return (it.cat || '기타') === activeCat; });
     if (q) list = list.filter(function(it){
       return [it.title, it.place, it.memo].filter(Boolean).join(' ').toLowerCase().indexOf(q) >= 0;
     });
 
-    resultNote.textContent = label + ' ' + list.length + '개' + ((q || activeCat !== '전체') ? ' · 조건에 맞춘 결과' : '');
+    resultNote.textContent = label + ' ' + list.length + '개' + (activeRegion !== '전체' ? ' · ' + activeRegion + ' 지역' : '') + ((q || activeCat !== '전체') ? ' · 조건에 맞춘 결과' : '');
 
     if (!list.length){
+      var emptyTitle = q ? '찾는 글이 없어요' : (activeRegion !== '전체' && activeCat === '전체' ? activeRegion + '에는 글이 아직 없어요' : '이 조건에 맞는 글이 아직 없어요');
+      var emptyDesc = q ? '다른 말로 찾아보거나 검색 조건을 지워 보세요.' : (activeRegion !== '전체' ? '다른 지역을 골라보거나 첫 글을 직접 올려 보세요.' : '첫 글을 직접 올려 보세요.');
       listEl.innerHTML =
         '<div class="empty">' +
           '<svg class="art" width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><use href="#art-ticket-roll"></use></svg>' +
-          '<p class="empty-title">' + (q ? '찾는 글이 없어요' : '이 조건에 맞는 글이 아직 없어요') + '</p>' +
-          '<p class="empty-desc">' + (q ? '다른 말로 찾아보거나 검색 조건을 지워 보세요.' : '첫 글을 직접 올려 보세요.') + '</p>' +
+          '<p class="empty-title">' + esc(emptyTitle) + '</p>' +
+          '<p class="empty-desc">' + esc(emptyDesc) + '</p>' +
           '<div class="empty-actions">' +
+            (activeRegion !== '전체' ? '<button type="button" class="btn ghost" data-show-all-regions>전국 전체 보기</button>' : '') +
             ((q || activeCat !== '전체') ? '<button type="button" class="btn ghost" data-reset-filter>검색 조건 지우기</button>' : '') +
             '<button type="button" class="btn primary" data-go-add>나도 팔기</button>' +
           '</div>' +
@@ -1799,6 +1906,7 @@ html[data-theme="clean"] .toast{
   function renderAll(){
     renderTabs();
     if (activeTab !== 'add'){
+      renderRegionChips();
       renderChips();
       renderList();
     }
@@ -1812,7 +1920,11 @@ html[data-theme="clean"] .toast{
       loadFromDB(true); return;
     }
     if (e.target.closest('[data-reset-filter]')){
-      query = ''; qInput.value = ''; activeCat = '전체';
+      query = ''; qInput.value = ''; activeCat = '전체'; activeRegion = '전체';
+      renderAll(); return;
+    }
+    if (e.target.closest('[data-show-all-regions]')){
+      activeRegion = '전체';
       renderAll(); return;
     }
     if (e.target.closest('[data-go-add]')){
@@ -2223,10 +2335,17 @@ html[data-theme="clean"] .toast{
     }
   }
 
+  function updatePlaceHint(){
+    if (!fRegion || !fPlace) return;
+    var r = fRegion.value;
+    if (PLACE_HINTS[r]) fPlace.placeholder = PLACE_HINTS[r];
+  }
+
   function saveDraft(){
     sessionSet(DRAFT_KEY, JSON.stringify({
       kind: formKind,
       title: fTitle.value,
+      region: fRegion ? fRegion.value : '',
       place: fPlace.value,
       cat: fCat.value,
       orig: fOrig.value,
@@ -2243,6 +2362,7 @@ html[data-theme="clean"] .toast{
       if (err) err.hidden = true;
       if (e.target.removeAttribute) e.target.removeAttribute('aria-invalid');
     }
+    updatePlaceHint();
     updateCalc();
     saveDraft();
   }
@@ -2324,6 +2444,7 @@ html[data-theme="clean"] .toast{
       kind: newKind,
       title: title,
       cat: fCat.value || '기타',
+      region: (fRegion && fRegion.value) ? fRegion.value : '서울',
       place: place,
       orig: orig,
       price: price,
@@ -2354,6 +2475,7 @@ html[data-theme="clean"] .toast{
 
       addForm.reset();
       setKind('deal');
+      updatePlaceHint();
       clearErrors();
       updateCalc();
       sessionRemove(DRAFT_KEY);
@@ -2391,6 +2513,12 @@ html[data-theme="clean"] .toast{
       if (!d || typeof d !== 'object') return;
       if (d.kind === 'pass') setKind('pass'); else setKind('deal');
       if (typeof d.title === 'string') fTitle.value = d.title;
+      if (typeof d.region === 'string' && fRegion){
+        for (var ri = 0; ri < fRegion.options.length; ri++){
+          if (fRegion.options[ri].value === d.region){ fRegion.value = d.region; break; }
+        }
+      }
+      updatePlaceHint();
       if (typeof d.place === 'string') fPlace.value = d.place;
       if (typeof d.cat === 'string'){
         for (var i = 0; i < fCat.options.length; i++){
