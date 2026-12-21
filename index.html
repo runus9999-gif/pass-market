@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="clean">
+<html lang="ko" data-theme="green">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F4F6F8">
+<meta name="theme-color" content="#0B3B2E">
 <script>
-/* 첫 화면 깜빡임 없이 저장된 테마(딥그린/레드·옐로)를 먼저 입힌다. 기본은 깔끔한 기본(clean). */
+/* 첫 화면 깜빡임 없이 저장된 테마(레드·옐로/깔끔한 기본)를 먼저 입힌다. 기본은 딥그린(green). */
 try{
-  var pmSavedTheme = sessionStorage.getItem('pm_theme_v3');
-  if (pmSavedTheme === 'green' || pmSavedTheme === 'red'){
+  var pmSavedTheme = sessionStorage.getItem('pm_theme_v4');
+  if (pmSavedTheme === 'clean' || pmSavedTheme === 'red'){
     document.documentElement.setAttribute('data-theme', pmSavedTheme);
     var pmMeta = document.querySelector('meta[name="theme-color"]');
-    if (pmMeta) pmMeta.setAttribute('content', pmSavedTheme === 'red' ? '#4A0D12' : '#0B3B2E');
+    if (pmMeta) pmMeta.setAttribute('content', pmSavedTheme === 'red' ? '#4A0D12' : '#F4F6F8');
   }
 }catch(e){}
 </script>
@@ -33,10 +33,11 @@ try{
   오른쪽 절취 스텁(점선+반원 노치)에 할인율과 찜 도장이 찍히고, 선명한 옐로우 골드(#FFE14D)가 가격·번호를,
   에메랄드(#2FBF8A)가 남은 시간과 예약 상태를 알린다.
 
-  기본 화면(html[data-theme="clean"])은 눈 피로를 낮춘 밝은 테마다. 쿨그레이 바탕(#F4F6F8) 위에
+  기본 테마는 딥그린(:root)이다.
+  html[data-theme="clean"]은 눈 피로를 낮춘 밝은 테마다. 쿨그레이 바탕(#F4F6F8) 위에
   순백 카드(#FFFFFF, 1px #E5E8EB 테두리, 얕은 그림자), 딥 차콜 글씨(#191F28), 코랄 레드(#F03E4E)
   하나만 헤드라인 강조·할인율·파는 가격·활성 탭·주요 버튼에 집중 배치했다.
-  상단 테마 버튼으로 깔끔한 기본 → 딥그린(:root) → 레드·옐로(html[data-theme="red"])를 돌려 볼 수 있다. */
+  상단 테마 버튼으로 딥그린(기본) → 레드·옐로(html[data-theme="red"]) → 깔끔한 기본(clean)을 돌려 볼 수 있다. */
 
 :root{
   --bg-top:#0B3B2E; --bg-mid:#0A3328; --bg-bot:#082A20;
@@ -69,8 +70,8 @@ html[data-theme="red"]{
   --ink:#FFFFFF; --ink-strong:#FFFFFF; --muted:#FFE9E4; --muted-2:#F5CEC8; --placeholder:#D9ABA5;
   --stamp-text:#3A080B;
 }
-/* 기본 테마(clean): 눈 피로를 낮춘 쿨그레이 바탕 #F4F6F8 + 순백 카드 + 코랄 레드 #F03E4E 포인트.
-   딥그린(:root)과 레드·옐로(html[data-theme="red"])는 테마 버튼으로 그대로 돌려 볼 수 있다. */
+/* 밝은 테마(clean): 눈 피로를 낮춘 쿨그레이 바탕 #F4F6F8 + 순백 카드 + 코랄 레드 #F03E4E 포인트.
+   기본 딥그린(:root)과 레드·옐로(html[data-theme="red"])는 테마 버튼으로 그대로 돌려 볼 수 있다. */
 html[data-theme="clean"]{
   --bg-top:#F4F6F8; --bg-mid:#F4F6F8; --bg-bot:#F4F6F8;
   --glow-gold:rgba(240,62,78,0); --glow-main:rgba(240,62,78,0);
@@ -632,7 +633,7 @@ html[data-theme="red"] .delete-link{color:#F3B6A8}
   *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
 
-/* ---------- 밝은 기본 테마(clean) 컴포넌트 색 보정 ---------- */
+/* ---------- 밝은 테마(clean) 컴포넌트 색 보정 ---------- */
 html[data-theme="clean"] body{
   background-color:#F4F6F8;
   background-image:none;
@@ -880,7 +881,7 @@ html[data-theme="clean"] .toast{
       </div>
       <div class="head-actions">
         <button type="button" class="auth-btn" id="authBtn" aria-label="로그인 · 회원가입">로그인</button>
-        <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="💚 딥그린 테마로 바꾸기">💚 딥그린</button>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="❤️💛 레드·옐로 테마로 바꾸기">❤️💛 레드·옐로</button>
       </div>
     </div>
     <h1 class="headline">안 가는 헬스장·오늘 빈방,<br><em>싸게 사고팔아요</em></h1>
@@ -1095,7 +1096,7 @@ html[data-theme="clean"] .toast{
   /* ================= 저장 키 · DB 설정 ================= */
   var DRAFT_KEY  = 'pm_draft';
   var TAB_KEY    = 'pm_tab';
-  var THEME_KEY  = 'pm_theme_v3';
+  var THEME_KEY  = 'pm_theme_v4';
   var CLIENT_KEY = 'pm_client_token';
   var AUTH_KEY   = 'pm_auth';
   function favKey(id){ return 'pm_fav_' + id; }
@@ -1469,25 +1470,25 @@ html[data-theme="clean"] .toast{
     updateDbText();
   }
 
-  /* ================= 테마 (깔끔한 기본 → 딥그린 → 레드·옐로 순환) ================= */
-  var THEME_NEXT  = { clean:'green', green:'red', red:'clean' };
+  /* ================= 테마 (딥그린 기본 → 레드·옐로 → 깔끔한 기본 순환) ================= */
+  var THEME_NEXT  = { green:'red', red:'clean', clean:'green' };
   var THEME_LABEL = { clean:'🤍 깔끔한 기본', green:'💚 딥그린', red:'❤️💛 레드·옐로' };
   var THEME_COLOR = { clean:'#F4F6F8', green:'#0B3B2E', red:'#4A0D12' };
   function applyTheme(theme){
-    if (theme !== 'green' && theme !== 'red') theme = 'clean';
+    if (theme !== 'clean' && theme !== 'red') theme = 'green';
     document.documentElement.setAttribute('data-theme', theme);
     var next = THEME_NEXT[theme];
-    themeToggle.setAttribute('aria-pressed', theme === 'clean' ? 'false' : 'true');
+    themeToggle.setAttribute('aria-pressed', theme === 'green' ? 'false' : 'true');
     themeToggle.setAttribute('aria-label', THEME_LABEL[next] + ' 테마로 바꾸기');
     themeToggle.textContent = THEME_LABEL[next];
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', THEME_COLOR[theme]);
   }
   var savedTheme = sessionGet(THEME_KEY);
-  applyTheme(savedTheme === 'green' || savedTheme === 'red' ? savedTheme : 'clean');
+  applyTheme(savedTheme === 'clean' || savedTheme === 'red' ? savedTheme : 'green');
   themeToggle.addEventListener('click', function(){
     var cur = document.documentElement.getAttribute('data-theme');
-    if (cur !== 'clean' && cur !== 'green' && cur !== 'red') cur = 'clean';
+    if (cur !== 'clean' && cur !== 'green' && cur !== 'red') cur = 'green';
     var next = THEME_NEXT[cur];
     applyTheme(next);
     sessionSet(THEME_KEY, next);
